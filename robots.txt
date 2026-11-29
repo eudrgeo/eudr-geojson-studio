@@ -4,4 +4,4 @@ Allow: /
 User-agent: Baiduspider
 Allow: /
 
-Sitemap: https://YOUR_DOMAIN/sitemap.xml
+Sitemap: https://eudr-geojson-studio.pages.dev/sitemap.xml
