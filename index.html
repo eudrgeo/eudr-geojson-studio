@@ -1,0 +1,239 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EUDR GeoJSON 地块坐标体检工具 | 本地运行 · 中文 · 免费下载</title>
+<meta name="description" content="EUDR GeoJSON Studio：Windows 桌面工具，按欧盟官方 16 类拒收规则 + Validation Rules 体检地块坐标，Monaco 源码与地图双向联动，支持国内可达底图与 TXT/CSV 导入。">
+<meta name="keywords" content="EUDR, GeoJSON, 地块坐标, 尽职调查, DDS, 零毁林, 地理定位, 坐标体检, 经纬度">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://YOUR_DOMAIN/">
+<link rel="icon" type="image/png" href="icon.png">
+<meta property="og:title" content="EUDR GeoJSON Studio — 本地离线的地块坐标体检与编辑工具">
+<meta property="og:description" content="按欧盟官方规则体检地块坐标，纯本地零上传，中文界面，断网可用。">
+<meta property="og:image" content="https://YOUR_DOMAIN/icon.png">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://YOUR_DOMAIN/">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "SoftwareApplication",
+  "name": "EUDR GeoJSON Studio",
+  "applicationCategory": "BusinessApplication",
+  "operatingSystem": "Windows",
+  "description": "EUDR 地块地理定位 GeoJSON 的本地体检与编辑工具",
+  "offers": { "@type": "Offer", "price": "0", "priceCurrency": "CNY", "description": "免费下载使用，未授权可导出 5 次" }
+}
+</script>
+<style>
+:root{--ink:#16231d;--sub:#5b6b62;--muted:#8a9a90;--line:#dfe9e2;--green:#0f6e56;--green-d:#085041;--green-l:#e6f4ec;--mint:#f2faf5;--amber:#8a5a0b;--amber-bg:#fdf3dc;--bg:#fff}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft YaHei","PingFang SC",sans-serif;color:var(--ink);background:var(--bg);line-height:1.7;-webkit-font-smoothing:antialiased}
+.wrap{max-width:960px;margin:0 auto;padding:0 24px}
+header{border-bottom:1px solid var(--line);background:rgba(255,255,255,.92);position:sticky;top:0;z-index:10;backdrop-filter:saturate(180%) blur(8px)}
+header .wrap{display:flex;justify-content:space-between;align-items:center;height:66px}
+.logo{display:flex;align-items:center;gap:10px;font-weight:700;font-size:17px;text-decoration:none;color:var(--ink);white-space:nowrap}
+.logo img{width:32px;height:32px;border-radius:8px}
+.logo span{color:var(--green)}
+nav{display:flex;align-items:center}
+nav a{color:var(--sub);text-decoration:none;margin-left:20px;font-size:14px;white-space:nowrap}
+nav a:hover{color:var(--green)}
+nav a:last-child{color:var(--green);font-weight:600}
+.hero{padding:72px 0 68px;background:linear-gradient(180deg,var(--mint),#fff)}
+.hero-in{max-width:720px;margin:0 auto;text-align:center}
+.hero-in .cta{justify-content:center}
+.badge{display:inline-flex;align-items:center;gap:8px;background:var(--amber-bg);color:var(--amber);font-size:13px;padding:7px 14px;border-radius:20px;margin-bottom:22px}
+.badge i{width:6px;height:6px;border-radius:50%;background:currentColor;font-style:normal}
+h1{font-size:38px;line-height:1.3;font-weight:700;letter-spacing:-.02em}
+h1 em{font-style:normal;color:var(--green)}
+.lead{font-size:17px;color:var(--sub);margin:20px 0 0}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px}
+.btn{display:inline-flex;align-items:center;justify-content:center;padding:13px 26px;border-radius:8px;font-size:15px;font-weight:500;text-decoration:none;transition:transform .15s,box-shadow .15s;white-space:nowrap}
+.btn:hover{transform:translateY(-1px);box-shadow:0 6px 18px rgba(15,110,86,.16)}
+.btn-primary{background:var(--green);color:#fff}
+.btn-ghost{color:var(--green);border:1px solid var(--green);background:#fff}
+.note{font-size:13px;color:var(--muted);margin-top:14px}
+.shot{margin:0;border:1px solid #cfe0d6;border-radius:12px;overflow:hidden;background:#0d1726;box-shadow:0 24px 60px rgba(8,80,65,.2)}
+.shot img{display:block;width:100%;height:auto}
+.hero-shot{position:relative;max-width:960px;margin:52px auto 0}
+.trust{display:flex;justify-content:center;flex-wrap:wrap;gap:8px 22px;margin-top:16px;font-size:13px;color:var(--sub)}
+.trust span{display:inline-flex;align-items:center;gap:6px}
+.trust svg{width:15px;height:15px;fill:none;stroke:var(--green);stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round}
+.gallery{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:20px}
+.gallery .shot{box-shadow:0 8px 22px rgba(8,80,65,.1)}
+.gallery .shot img{aspect-ratio:16/10;object-fit:cover;object-position:top}
+.gallery figcaption{font-size:13px;color:var(--muted);margin-top:10px}
+.gallery figcaption b{color:var(--ink);font-weight:600}
+section{padding:60px 0;border-top:1px solid var(--line);scroll-margin-top:80px}
+h2{font-size:25px;font-weight:700;margin-bottom:8px;letter-spacing:-.01em}
+h2::before{content:"";display:inline-block;width:4px;height:22px;background:var(--green);border-radius:2px;margin-right:10px;vertical-align:-3px}
+h2 small{display:block;font-size:14px;color:var(--sub);font-weight:400;margin:10px 0 0 14px;line-height:1.6}
+.pains{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px;margin-top:28px}
+.pain{background:var(--mint);border:1px solid var(--line);border-radius:10px;padding:15px 17px;font-size:14px;color:var(--ink);display:flex;gap:10px;align-items:flex-start}
+.pain::before{content:"!";flex:none;width:20px;height:20px;border-radius:50%;background:var(--amber-bg);color:var(--amber);text-align:center;line-height:20px;font-size:12px;font-weight:700;margin-top:2px}
+.pain-foot{margin-top:20px;font-size:14px;color:var(--sub)}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(270px,1fr));gap:16px;margin-top:28px}
+.card{border:1px solid var(--line);border-radius:12px;padding:22px;background:#fff;transition:box-shadow .15s,border-color .15s}
+.card:hover{border-color:#bcd7c8;box-shadow:0 8px 24px rgba(16,40,30,.06)}
+.ico{width:38px;height:38px;border-radius:10px;background:var(--green-l);color:var(--green);display:flex;align-items:center;justify-content:center;margin-bottom:14px}
+.ico svg{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.card h3{font-size:16px;font-weight:600;margin-bottom:8px}
+.card p{font-size:14px;color:var(--sub)}
+.flow{display:flex;flex-wrap:wrap;gap:10px;margin-top:26px;counter-reset:s}
+.step{flex:1;min-width:200px;border:1px solid var(--line);border-radius:12px;padding:18px;position:relative;background:var(--mint)}
+.step::before{counter-increment:s;content:counter(s);display:flex;align-items:center;justify-content:center;width:26px;height:26px;border-radius:50%;background:var(--green);color:#fff;font-size:13px;font-weight:600;margin-bottom:10px}
+.step b{display:block;font-size:14px;margin-bottom:4px}
+.step span{font-size:13px;color:var(--sub)}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;margin-top:24px;font-size:14px;min-width:620px}
+th,td{border:1px solid var(--line);padding:13px 14px;text-align:left}
+th{background:var(--mint);font-weight:600}
+td.yes{color:var(--green);font-weight:500}
+.download{background:var(--mint);border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:56px 0;scroll-margin-top:80px}
+.dl-row{display:flex;align-items:center;justify-content:space-between;gap:24px 28px;flex-wrap:wrap}
+.download h2{border:0}
+.download h2::before{display:none}
+.download h2+p{font-size:14px;color:var(--sub);margin-top:8px}
+.dl-row .cta{margin-top:0}
+.dl-note{margin-top:24px;padding-top:18px;border-top:1px dashed var(--line);display:flex;flex-wrap:wrap;gap:6px 24px;font-size:13px;color:var(--sub)}
+.dl-note a{color:var(--green);font-weight:500}
+details{border-bottom:1px solid var(--line);padding:15px 0}
+details:first-of-type{margin-top:18px}
+summary{cursor:pointer;font-weight:600;font-size:15px;list-style:none;position:relative;padding-right:24px}
+summary::-webkit-details-marker{display:none}
+summary::after{content:"+";position:absolute;right:2px;color:var(--green);font-size:18px;font-weight:400;line-height:1}
+details[open] summary::after{content:"−"}
+details p{font-size:14px;color:var(--sub);margin-top:10px;max-width:760px}
+footer{border-top:1px solid var(--line);padding:30px 0;color:var(--muted);font-size:13px;text-align:center;background:var(--mint)}
+footer p+p{margin-top:6px}
+a{color:var(--green)}
+@media(max-width:760px){.hero{padding:48px 0 40px}h1{font-size:30px}.lead{font-size:16px}.hero-shot{margin-top:36px}.gallery{grid-template-columns:1fr}}
+@media(max-width:640px){nav a{display:none}nav a:last-child{display:inline;margin-left:0;font-size:14px}header .wrap{height:60px}}
+</style>
+<script>var _hmt=_hmt||[];(function(){var hm=document.createElement("script");hm.src="https://hm.baidu.com/hm.js?00e2f818f41fa058f63ef4e1d5b17333";var s=document.getElementsByTagName("script")[0];s.parentNode.insertBefore(hm,s);})();</script>
+</head>
+<body>
+<header><div class="wrap">
+<a class="logo" href="#"><img src="icon.png" alt="EUDR GeoJSON Studio 图标">EUDR <span>GeoJSON Studio</span></a>
+<nav><a href="#pain">痛点</a><a href="#features">功能</a><a href="#compare">对比</a><a href="#faq">常见问题</a><a href="#download">下载</a></nav>
+</div></header>
+
+<div class="hero"><div class="wrap hero-in">
+<div>
+<div class="badge"><i></i>欧盟客户退回了你的地块坐标文件？</div>
+<h1>GeoJSON 被拒收，<em>本地 30 秒</em>找到原因</h1>
+<p class="lead">按欧盟 EUDR 官方 16 类拒收规则和 Validation Rules 逐项体检地块坐标。源码与地图双向联动，纯桌面、数据不上传，中文界面，断网也能体检和编辑。</p>
+<div class="cta">
+<a class="btn btn-primary" href="#download">免费下载试用</a>
+<a class="btn btn-ghost" href="#features">看它怎么工作</a>
+</div>
+<div class="trust">
+<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>官方 16 类拒收逐条核验</span>
+<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>数据不上传</span>
+<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>断网也能体检和编辑</span>
+<span><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 6 9 17l-5-5"/></svg>无需注册账号</span>
+</div>
+</div>
+</div>
+<figure class="shot hero-shot">
+<img src="shots/main.jpg" width="1920" height="1129" alt="EUDR GeoJSON Studio 主界面：左侧 GeoJSON 源码，右侧地图上的地块，下方地块列表">
+</figure>
+</div></div>
+
+<section id="pain"><div class="wrap">
+<h2>欧盟客户的 DDS 卡在地块坐标上<small>12 月 30 日起大中型企业强制适用 EUDR，坐标文件格式错误会直接导致清关受阻</small></h2>
+<div class="pains">
+<div class="pain">坐标写成「纬度在前」，欧盟系统判为无效几何</div>
+<div class="pain">小数位被截断成 6 位后，两个点重合成一个点</div>
+<div class="pain">多边形首尾没闭合、带洞、坐标自相交——每条都是拒收理由</div>
+<div class="pain">Area 写成字符串「3」被当成 0，Point 超 4 公顷被报错</div>
+<div class="pain">把 Excel 里的经纬度手工抄成 GeoJSON，抄错一个数字看不出来</div>
+<div class="pain">文件超过 25 MB、生产国代码不是 ISO2，提交时整包被拒</div>
+</div>
+<p class="pain-foot">这些问题肉眼几乎查不出来，但欧盟系统会一次全部拒收。EUDR GeoJSON Studio 把它们变成一份能看懂的报告。</p>
+</div></section>
+
+<section id="features"><div class="wrap">
+<h2>三件事：查看、编辑、体检<small>一个窗口里同时打开源码和地图，改一处另一处立刻同步</small></h2>
+<div class="grid">
+<div class="card"><div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5H7a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><path d="m9 14 2 2 4-4"/></svg></div><h3>官方规则逐条核验</h3><p>16 类常见拒收 + Validation Rules 配额与精度规则，每条给出定位到坐标的中文说明和红/黄/蓝分级。</p></div>
+<div class="card"><div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 3 4 7l4 4"/><path d="M4 7h16"/><path d="m16 21 4-4-4-4"/><path d="M20 17H4"/></svg></div><h3>源码与地图双向联动</h3><p>在 Monaco 编辑器里改坐标，地图立刻更新；在地图上拖顶点，源码同步改写。无需在文本和网页之间来回切换。</p></div>
+<div class="card"><div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg></div><h3>纯本地运行，数据不上传</h3><p>地块坐标是供应链核心数据。本工具没有账号、没有后台统计、没有任何上报组件。断网时查看、编辑、体检、导入导出照常可用。</p></div>
+<div class="card"><div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><path d="m7 9 5-5 5 5"/><path d="M12 4v12"/></svg></div><h3>TXT / CSV 导入</h3><p>粘贴或导入坐标文本自动生成地块，提供 6 套模板。经度在前、自动去 BOM、全角转半角、截断到 6 位。</p></div>
+<div class="card"><div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M1 6v16l7-4 8 4 7-4V2l-7 4-8-4-7 4z"/><path d="M8 2v16"/><path d="M16 6v16"/></svg></div><h3>国内可达的影像底图</h3><p>现在影像、历史影像（年份可选）、森林损失图层，针对中国大陆网络环境选择可用数据源。</p></div>
+<div class="card"><div class="ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"/><path d="M17 21v-8H7v8"/><path d="M7 3v5h8"/></svg></div><h3>外发版 / 留痕版</h3><p>一份给欧盟客户（剥离非官方字段），一份自己留档（保留全部字段与原始精度）。</p></div>
+</div>
+<div class="gallery">
+<figure>
+<div class="shot"><img src="shots/report.png" loading="lazy" alt="EUDR 合规体检报告面板：逐地块核验，红黄蓝分级"></div>
+<figcaption><b>体检报告</b> · 逐地块核验，红色必须改，黄色建议改，蓝色只是提示</figcaption>
+</figure>
+<figure>
+<div class="shot"><img src="shots/layers.jpg" loading="lazy" alt="图层面板：现在影像与历史影像切换，叠加森林损失、森林基线、砍伐预警图层"></div>
+<figcaption><b>图层面板</b> · 现在与历史影像切换，叠加森林损失图层，透明度可调</figcaption>
+</figure>
+</div>
+</div></section>
+
+<section id="how"><div class="wrap">
+<h2>怎么用<small>从一堆坐标到一份可交付文件</small></h2>
+<div class="flow">
+<div class="step"><b>导入文件</b><span>拖入 GeoJSON，或粘贴 / 导入 TXT、CSV 坐标</span></div>
+<div class="step"><b>看成报告</b><span>每条问题定位到具体要素，红黄蓝分级</span></div>
+<div class="step"><b>就地修正</b><span>在地图或源码里改，报告实时刷新</span></div>
+<div class="step"><b>导出交付</b><span>外发版给客户，留痕版自己存档</span></div>
+</div>
+</div></section>
+
+<section id="compare"><div class="wrap">
+<h2>为什么是桌面工具<small>你的地块坐标不该先上传到别人的服务器</small></h2>
+<div class="scroll"><table>
+<tr><th>能力</th><th>EUDR GeoJSON Studio</th><th>常见浏览器工具</th></tr>
+<tr><td>数据是否上传</td><td class="yes">不上传，本地处理</td><td>部分在浏览器本地，部分上传服务器</td></tr>
+<tr><td>断网可用</td><td class="yes">查看、编辑、体检、导入导出可用</td><td>需先联网打开页面</td></tr>
+<tr><td>源码与地图联动</td><td class="yes">双向实时</td><td>多数只能看地图或只能编辑文本</td></tr>
+<tr><td>中文界面与中文说明</td><td class="yes">完整中文化</td><td>多为英文</td></tr>
+<tr><td>国内网络底图</td><td class="yes">已按国内可达性选择</td><td>OSM 系在国内常不可达</td></tr>
+<tr><td>机器码授权，无账号</td><td class="yes">是</td><td>多为免费引流或需注册</td></tr>
+</table></div>
+</div></section>
+
+<section class="download" id="download"><div class="wrap">
+<div class="dl-row">
+<div><h2>下载与试用</h2><p>先用免费导出次数跑一遍你手上的真实文件</p></div>
+<div class="cta">
+<a class="btn btn-primary" href="https://pan.baidu.com/s/1ao0AxVSEVkP9ouioJtQkOg?pwd=91ta">下载 Windows 版</a>
+<a class="btn btn-ghost" href="mailto:1962847099@qq.com">购买与授权咨询</a>
+</div>
+</div>
+<div class="dl-note">
+<span>安装包约 110 MB · Windows 10 及以上 · 64 位 · 下载后先解压，再运行 <code>-setup.exe</code></span>
+<span>百度网盘提取码：<b>91ta</b>（链接里已带，一般会自动填入）</span>
+<span>备用：<a href="https://github.com/eudrgeo/eudr-geojson-studio/releases/latest" target="_blank" rel="noopener">GitHub 下载</a>（国内访问可能较慢）</span>
+<span>咨询邮箱：<a href="mailto:1962847099@qq.com">1962847099@qq.com</a></span>
+<span>机器码授权 · 一次购买绑定一台设备</span>
+<span>未授权版本：查看、编辑、体检不限次数，可带水印导出 5 次</span>
+</div>
+</div></section>
+
+<section id="faq"><div class="wrap">
+<h2>常见问题</h2>
+<details><summary>怎么下载安装？</summary><p>点「下载 Windows 版」会打开百度网盘分享页，提取码是 91ta（链接里已带，一般会自动填入）。下载下来的是一个压缩包（以 <code>-setup.zip</code> 结尾），先解压，再双击里面的安装程序（以 <code>-setup.exe</code> 结尾），按向导安装。国内从 GitHub 下载不稳定，所以 GitHub 只作备用。</p></details>
+<details><summary>运行安装包时 Windows 提示「已保护你的电脑」，怎么办？</summary><p>这是因为安装包没有购买代码签名证书，并不是检测到了风险。点蓝色的「更多信息」，再点「仍要运行」即可继续安装。</p></details>
+<details><summary>网盘下载很慢怎么办？</summary><p>百度网盘对未安装客户端的用户会限制速度，安装包有 110 MB 左右，耐心等几分钟即可。着急的话可以发邮件说明，安装包直接发给你。</p></details>
+<details><summary>EUDR 地块坐标至少要几位小数？</summary><p>法规要求至少 6 位小数。位数不足时官方系统会自动补零，但超过 6 位会被截断——截断可能把两个点压成同一个点，从而触发拒收。本工具按截断后的坐标做体检，提前发现这个问题。</p></details>
+<details><summary>一个小地块可以用一个点表示吗？</summary><p>可以。面积不超过 4 公顷的地块允许用单点并填写 Area 属性；超过 4 公顷必须用 Polygon。Point 不填 Area 时官方默认按 4 公顷计，实际会虚增面积，建议明确填写。</p></details>
+<details><summary>多边形能带洞吗？</summary><p>不能。自 2026 年 8 月的在线规范起，内部带洞的多边形会直接报错拒绝，不再是早期版本的「忽略内环」。需要拆成多个不带洞的多边形。</p></details>
+<details><summary>我的数据是 GCJ-02 坐标（高德/腾讯地图导出的），能用吗？</summary><p>EUDR 要求 WGS84 / EPSG:4326。GCJ-02 需要先转换，否则位置会偏移几百米。请勿直接使用国内地图 App 导出的坐标提交。</p></details>
+<details><summary>工具会把我的地块数据传出去吗？</summary><p>不会。工具为纯桌面应用，无账号体系、无上报端点。打开地图时会向地图服务商请求底图瓦片，请求里只有瓦片编号，不包含你的地块数据。断网时查看、编辑、体检、导入导出照常可用，只有影像底图需要联网。</p></details>
+<details><summary>有 Mac 版吗？</summary><p>目前为 Windows 版。如需 Mac 版可来信说明，视需求量排期。</p></details>
+</div></section>
+
+<footer><div class="wrap">
+<p>© 2026 EUDR GeoJSON Studio · 独立开发者作品</p>
+<p>本工具为独立开发，与欧盟委员会及 EUDR 信息系统运营方无关联。「EUDR」仅用于说明适用场景。</p>
+<p>本网站使用百度统计，仅记录页面访问次数，不收集你在软件中打开的任何文件。</p>
+</div></footer>
+</body>
+</html>
