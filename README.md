@@ -2,7 +2,11 @@
 
 本地离线的 EUDR 地块坐标体检与编辑工具（Windows 桌面版）。按欧盟 EUDR Information System 的 GeoJSON 文件规范逐项检查地块坐标，源码与地图双向联动，数据不离开你的电脑。
 
-[官网与下载说明](https://eudr-geojson-studio.pages.dev/) · [GitHub Releases](https://github.com/eudrgeo/eudr-geojson-studio/releases/latest) · [百度网盘下载](https://pan.baidu.com/s/1ao0AxVSEVkP9ouioJtQkOg?pwd=91ta)
+> **官网 · 功能演示 · 下载说明 · 常见问题**：[https://eudr-geojson-studio.pages.dev/](https://eudr-geojson-studio.pages.dev/)
+>
+> 项目持续更新，建议以官网为准。
+>
+> [GitHub Releases](https://github.com/eudrgeo/eudr-geojson-studio/releases/latest) · [百度网盘下载](https://pan.baidu.com/s/1ao0AxVSEVkP9ouioJtQkOg?pwd=91ta)
 
 ---
 
