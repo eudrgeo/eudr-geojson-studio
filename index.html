@@ -289,6 +289,12 @@ a{color:var(--green)}
 <a href="https://mp.weixin.qq.com/s/bn7sXbwendHNUvQI9517bQ" target="_blank" rel="noopener"><i>11</i>从录入到体检：完整走一遍流程<em>↗</em></a>
 <a href="https://mp.weixin.qq.com/s/1PEjJTGY6RxB33lTfXaNGw" target="_blank" rel="noopener"><i>12</i>地块数据也需要注意中国法<em>↗</em></a>
 </div></div>
+<div class="read-group"><h3>站内版：不用跳转微信</h3><div class="reads">
+<a href="guides/coordinate-precision/"><i>01</i>6 位小数截断后，地块被「挤」变形<em>→</em></a>
+<a href="guides/boundary-errors/"><i>02</i>被退？先查这 4 种边界错误<em>→</em></a>
+<a href="guides/coordinate-systems/"><i>03</i>WGS84 / GCJ-02 / BD-09 怎么转<em>→</em></a>
+<a href="guides/upload-failures/"><i>04</i>几何全对，为什么还是传不上去<em>→</em></a>
+</div></div>
 </div>
 <aside class="qr">
 <img src="shots/wechat-qr.jpg" width="480" height="480" loading="lazy" alt="EUDR GeoJSON Studio 微信贴图号二维码">
@@ -322,10 +328,10 @@ a{color:var(--green)}
 <details><summary>怎么下载安装？</summary><p>点「下载 Windows 版」会打开百度网盘分享页，提取码是 91ta（链接里已带，一般会自动填入）。下载下来的是一个压缩包（以 <code>-setup.zip</code> 结尾），先解压，再双击里面的安装程序（以 <code>-setup.exe</code> 结尾），按向导安装。国内从 GitHub 下载不稳定，所以 GitHub 只作备用。</p></details>
 <details><summary>运行安装包时 Windows 提示「已保护你的电脑」，怎么办？</summary><p>这是因为安装包没有购买代码签名证书，并不是检测到了风险。点蓝色的「更多信息」，再点「仍要运行」即可继续安装。</p></details>
 <details><summary>网盘下载很慢怎么办？</summary><p>百度网盘对未安装客户端的用户会限制速度，安装包有 110 MB 左右，耐心等几分钟即可。着急的话可以发邮件说明，安装包直接发给你。</p></details>
-<details><summary>EUDR 地块坐标至少要几位小数？</summary><p>法规要求至少 6 位小数。位数不足时官方系统会自动补零，但超过 6 位会被截断——截断可能把两个点压成同一个点，从而触发拒收。本工具按截断后的坐标做体检，提前发现这个问题。</p></details>
+<details><summary>EUDR 地块坐标至少要几位小数？</summary><p>法规要求至少 6 位小数。位数不足时官方系统会自动补零，但超过 6 位会被截断——截断可能把两个点压成同一个点，从而触发拒收。本工具按截断后的坐标做体检，提前发现这个问题。</p><p><a href="guides/coordinate-precision/">详见：截断后两个顶点重合，怎么查怎么改 →</a></p></details>
 <details><summary>一个小地块可以用一个点表示吗？</summary><p>可以。面积不超过 4 公顷的地块允许用单点并填写 Area 属性；超过 4 公顷必须用 Polygon。Point 不填 Area 时官方默认按 4 公顷计，实际会虚增面积，建议明确填写。</p></details>
-<details><summary>多边形能带洞吗？</summary><p>不能。自 2026 年 8 月的在线规范起，内部带洞的多边形会直接报错拒绝，不再是早期版本的「忽略内环」。需要拆成多个不带洞的多边形。</p></details>
-<details><summary>我的数据是 GCJ-02 坐标（高德/腾讯地图导出的），能用吗？</summary><p>EUDR 要求 WGS84 / EPSG:4326。GCJ-02 需要先转换，否则位置会偏移几百米。请勿直接使用国内地图 App 导出的坐标提交。</p></details>
+<details><summary>多边形能带洞吗？</summary><p>不能。自 2026 年 8 月的在线规范起，内部带洞的多边形会直接报错拒绝，不再是早期版本的「忽略内环」。需要拆成多个不带洞的多边形。</p><p><a href="guides/boundary-errors/">详见：自相交、重叠、带洞、未闭合的排查方法 →</a></p></details>
+<details><summary>我的数据是 GCJ-02 坐标（高德/腾讯地图导出的），能用吗？</summary><p>EUDR 要求 WGS84 / EPSG:4326。GCJ-02 需要先转换，否则位置会偏移几百米。请勿直接使用国内地图 App 导出的坐标提交。</p><p><a href="guides/coordinate-systems/">详见：四套坐标系的区别与转换路径 →</a></p></details>
 <details><summary>工具会把我的地块数据传出去吗？</summary><p>不会。工具为纯桌面应用，无账号体系、无上报端点。打开地图时会向地图服务商请求底图瓦片，请求里只有瓦片编号，不包含你的地块数据。断网时查看、编辑、体检、导入导出照常可用，只有影像底图需要联网。</p></details>
 <details><summary>有 Mac 版吗？</summary><p>目前为 Windows 版。如需 Mac 版可来信说明，视需求量排期。</p></details>
 </div></section>

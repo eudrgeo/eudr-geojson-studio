@@ -1,0 +1,133 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EUDR 坐标只有 6 位小数？截断后地块被「挤」变形的排查方法</title>
+<meta name="description" content="EUDR 要求坐标至少 6 位小数，但超过 6 位会被官方系统截断。截断可能让两个顶点重合，导致地块变形、几何被判无效。本文说明截断规则、经纬度顺序与坐标范围的检查方法。">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://eudr-geojson-studio.pages.dev/guides/coordinate-precision/">
+<link rel="icon" type="image/png" href="../../icon.png">
+<meta property="og:title" content="EUDR 坐标只有 6 位小数？截断后地块被「挤」变形的排查方法">
+<meta property="og:description" content="坐标截断到 6 位后两个顶点重合，是 EUDR GeoJSON 被拒收的常见原因。">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://eudr-geojson-studio.pages.dev/guides/coordinate-precision/">
+<link rel="stylesheet" href="../guides.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "EUDR 坐标只有 6 位小数？截断后地块被「挤」变形的排查方法",
+  "description": "EUDR 要求坐标至少 6 位小数，但超过 6 位会被官方系统截断，截断可能让两个顶点重合，导致地块变形。",
+  "datePublished": "2026-11-30",
+  "dateModified": "2026-11-30",
+  "inLanguage": "zh-CN",
+  "author": { "@type": "Organization", "name": "EUDR GeoJSON Studio" },
+  "publisher": { "@type": "Organization", "name": "EUDR GeoJSON Studio" },
+  "mainEntityOfPage": "https://eudr-geojson-studio.pages.dev/guides/coordinate-precision/"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    { "@type": "ListItem", "position": 1, "name": "首页", "item": "https://eudr-geojson-studio.pages.dev/" },
+    { "@type": "ListItem", "position": 2, "name": "指南", "item": "https://eudr-geojson-studio.pages.dev/#reading" },
+    { "@type": "ListItem", "position": 3, "name": "坐标精度", "item": "https://eudr-geojson-studio.pages.dev/guides/coordinate-precision/" }
+  ]
+}
+</script>
+</head>
+<body>
+<header><div class="wide">
+<a class="logo" href="../../index.html"><img src="../../icon.png" alt="EUDR GeoJSON Studio">EUDR <span>GeoJSON Studio</span></a>
+<div class="cta"><a href="../../index.html#reading">全部指南</a><a class="primary" href="../../index.html#download">下载工具</a></div>
+</div></header>
+
+<div class="wrap">
+<p class="crumb"><a href="../../index.html">首页</a><span>›</span><a href="../../index.html#reading">指南</a><span>›</span>坐标精度</p>
+
+<article>
+<h1>坐标只有 6 位小数，地块为什么被「挤」变形了</h1>
+<p class="meta">更新于 2026-11-30 · 约 6 分钟 · 关键词：坐标精度 / 6 位小数 / 重复顶点</p>
+
+<p class="lead">EUDR 要求地块坐标至少保留 6 位小数，但很多人不知道后半句：<strong>超过 6 位会被官方系统截断</strong>。截断本身不报错，麻烦在于它可能把两个本来不同的顶点，压成同一个点。</p>
+
+<h2>一、截断是怎么制造重复顶点的</h2>
+<p>看两组看起来差很多的坐标：</p>
+<table>
+<tr><th>原始坐标（7 位小数）</th><th>截断到 6 位后</th></tr>
+<tr><td><code>120.1234561, 30.1234561</code></td><td><code>120.123456, 30.123456</code></td></tr>
+<tr><td><code>120.1234564, 30.1234564</code></td><td><code>120.123456, 30.123456</code></td></tr>
+</table>
+<p>两个顶点在原始数据里相距约 3 厘米，肉眼、甚至放大后的地图上都看不出来；但截断之后，它们的值完全相同，于是这个环上出现了<strong>重复顶点</strong>。重复顶点会让几何退化，轻则被提示，重则直接判为无效几何或自相交。</p>
+<p>还有一种更隐蔽的变形：如果截断发生在同一条边界线上，原本平滑的几十个顶点会被压成几个重合点，地块形状直接「塌」下去——面积变了，形状也变了，但文件本身不报语法错误。</p>
+
+<div class="box bad">
+<p><b>典型症状</b></p>
+<p>文件能打开、地图能显示，上传后报重复坐标、几何无效、自相交；或者面积与你填写的 <code>Area</code> 对不上。</p>
+</div>
+
+<h2>二、规则到底是什么</h2>
+<ul>
+<li>官方要求<strong>至少 6 位小数</strong>。位数不足时系统会自动补零，所以「少写几位」通常不致命。</li>
+<li>超过 6 位<strong>会被截断</strong>，且不保证四舍五入。真正参与校验的是截断后的坐标。</li>
+<li>所以「多给几位更保险」是错的——多余位数不但没用，还会带来截断风险。</li>
+</ul>
+
+<h2>三、另外两个必查项：顺序与范围</h2>
+<p>坐标问题里，排在小数位之后的两大高频错误，都会伪装成「位置偏移」。</p>
+
+<h3>1. 经纬度顺序</h3>
+<p>GeoJSON 的顺序是 <strong>[经度, 纬度]</strong>，不是「纬度在前」。写成 <code>[30.123456, 120.123456]</code> 时，点会跑到几千公里之外的非洲西海岸附近——很多人的第一反应是「坐标偏了」，其实是顺序错了。</p>
+<pre><code>"coordinates": [[
+  [120.123456, 30.123456],   // 正确：经度在前
+  [120.124456, 30.123456],
+  [120.124456, 30.124456],
+  [120.123456, 30.123456]    // 首尾必须一致
+]]</code></pre>
+
+<h3>2. 数值范围</h3>
+<ul>
+<li>经度：<strong>-180 至 180</strong></li>
+<li>纬度：<strong>-90 至 90</strong></li>
+</ul>
+<p>出现经度 230、纬度 120 这类值，几乎一定是顺序写反或者数据源本身有误。范围检查是最便宜的一道防线，一眼就能筛出大部分脏数据。</p>
+
+<h2>四、导出前的自查步骤</h2>
+<ol>
+<li><strong>不要盲目增加小数位</strong>。超过 6 位没有收益，只有截断风险。</li>
+<li><strong>按截断后的坐标做一次模拟检查</strong>：把所有坐标先截到 6 位，再看同一条环上有没有相邻顶点完全相同。</li>
+<li><strong>检查经纬度顺序与数值范围</strong>：经度是否都在 ±180 内、纬度是否都在 ±90 内。</li>
+<li><strong>核对面积</strong>：截断后的几何面积，和你填写的 <code>Area</code> 是否还在合理误差内。</li>
+</ol>
+
+<div class="box">
+<p><b>本工具怎么处理</b></p>
+<p>EUDR GeoJSON Studio 的体检就是<strong>按截断后的坐标</strong>跑的：先截到 6 位，再检查重复顶点、自相交、闭合性，因此能在提交给欧盟系统之前，把这类「上传后才暴露」的问题提前报出来。导入 TXT / CSV 时也会自动截断到 6 位。</p>
+</div>
+
+<div class="cta-box">
+<b>先拿你手上的文件跑一遍</b>
+<p>免费版可无限次查看、编辑、体检，带水印导出 5 次。纯本地运行，坐标不上传。</p>
+<a class="btn btn-primary" href="../../index.html#download">下载 Windows 版</a><a class="btn btn-ghost" href="../../index.html#faq">看常见问题</a>
+</div>
+
+<div class="related">
+<h2>接着看</h2>
+<ul>
+<li><a href="../boundary-errors/">地块被退？先查这 4 种边界错误</a></li>
+<li><a href="../coordinate-systems/">WGS84 / GCJ-02 / BD-09 怎么转</a></li>
+<li><a href="../upload-failures/">上传失败的 5 个非几何原因</a></li>
+</ul>
+</div>
+</article>
+</div>
+
+<footer><div class="wrap">
+<p>© 2026 EUDR GeoJSON Studio · 独立开发者作品</p>
+<p>本工具为独立开发，与欧盟委员会及 EUDR 信息系统运营方无关联。检查结果供参考，不能替代欧盟官方系统的判定。</p>
+</div></footer>
+</body>
+</html>

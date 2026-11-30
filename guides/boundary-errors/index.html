@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EUDR 地块被退？先查这 4 种边界错误（自相交 / 重叠 / 带洞 / 未闭合）</title>
+<meta name="description" content="EUDR 地块 GeoJSON 被拒收，多数不是坐标数字写错，而是环的拓扑问题：坐标线交叉、边界重叠、多边形带洞、首尾未闭合。本文给出每种错误的判断方法与修复方式。">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://eudr-geojson-studio.pages.dev/guides/boundary-errors/">
+<link rel="icon" type="image/png" href="../../icon.png">
+<meta property="og:title" content="EUDR 地块被退？先查这 4 种边界错误">
+<meta property="og:description" content="自相交、边界重叠、带洞、未闭合——四种环的拓扑错误，各自怎么判断、怎么改。">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://eudr-geojson-studio.pages.dev/guides/boundary-errors/">
+<link rel="stylesheet" href="../guides.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "EUDR 地块被退？先查这 4 种边界错误",
+  "description": "自相交、边界重叠、带洞、未闭合——EUDR 地块 GeoJSON 最常见的四种环拓扑错误。",
+  "datePublished": "2026-11-30",
+  "dateModified": "2026-11-30",
+  "inLanguage": "zh-CN",
+  "author": { "@type": "Organization", "name": "EUDR GeoJSON Studio" },
+  "publisher": { "@type": "Organization", "name": "EUDR GeoJSON Studio" },
+  "mainEntityOfPage": "https://eudr-geojson-studio.pages.dev/guides/boundary-errors/"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    { "@type": "ListItem", "position": 1, "name": "首页", "item": "https://eudr-geojson-studio.pages.dev/" },
+    { "@type": "ListItem", "position": 2, "name": "指南", "item": "https://eudr-geojson-studio.pages.dev/#reading" },
+    { "@type": "ListItem", "position": 3, "name": "边界错误", "item": "https://eudr-geojson-studio.pages.dev/guides/boundary-errors/" }
+  ]
+}
+</script>
+</head>
+<body>
+<header><div class="wide">
+<a class="logo" href="../../index.html"><img src="../../icon.png" alt="EUDR GeoJSON Studio">EUDR <span>GeoJSON Studio</span></a>
+<div class="cta"><a href="../../index.html#reading">全部指南</a><a class="primary" href="../../index.html#download">下载工具</a></div>
+</div></header>
+
+<div class="wrap">
+<p class="crumb"><a href="../../index.html">首页</a><span>›</span><a href="../../index.html#reading">指南</a><span>›</span>边界错误</p>
+
+<article>
+<h1>地块被退，先查这 4 种边界错误</h1>
+<p class="meta">更新于 2026-11-30 · 约 7 分钟 · 关键词：自相交 / 重叠 / 带洞 / 未闭合</p>
+
+<p class="lead">坐标数字全对，文件也能打开，上传后还是被拒——问题多半出在<strong>环（ring）的拓扑</strong>上。一个合格的地块多边形，不是「画得像」，而是「环上每个顶点按顺序连起来，不交叉、不重叠、首尾闭合、中间没有洞」。</p>
+
+<p>以下四种，覆盖了官方常见错误清单里与边界相关的绝大部分情况。</p>
+
+<h2>一、坐标线交叉（自相交）</h2>
+<p><strong>现象</strong>：把顶点按顺序连线时，两条边互相穿过，形成「8」字形或蝴蝶结。地图上看可能只是个奇怪的形状，但几何上是无效的。</p>
+<p><strong>成因</strong>：手工描边时顺序错乱、顶点顺序被排序过、多个地块拼接时坐标混在一起。</p>
+<p><strong>怎么查</strong>：在编辑器里按顺序逐个点看顶点；或用工具的比例尺把地块放大，交叉处在影像上通常能看出「一块地被切成了两半」。</p>
+<p><strong>怎么改</strong>：重排顶点顺序，确保沿边界顺时针或逆时针走一圈，中途不换方向。不要用「交换两个坐标」的方式硬修。</p>
+
+<h2>二、边界重叠</h2>
+<p><strong>现象</strong>：相邻顶点重复，或两段边完全贴合在一起（同一段线走两遍）。常出现在自动生成的火星坐标批量处理之后。</p>
+<p><strong>为什么会被拒</strong>：重复顶点会让环的有效顶点数变少，极端情况下少于 3 个不同顶点，面积算出来是 0。</p>
+<p><strong>怎么改</strong>：删除重复顶点，保留一个；对贴合边，重新组织几何，让每个地块只表达自己的范围。</p>
+
+<h2>三、多边形带洞</h2>
+<p><strong>现象</strong>：坐标数组里出现了第二个环（内环），地块中间被「挖空」——比如把地块里的道路、水塘单独挖掉。</p>
+<p><strong>规则</strong>：EUDR 信息系统<strong>不接受带洞多边形</strong>，会直接报错，而不是像早期版本那样忽略内环。这一条在官方 16 项常见错误里被反复提到。</p>
+<p><strong>怎么改</strong>：按真实地块情况拆分——把洞所在的区域单独作为一个地块申报，或用外边界把整个范围包住，不要用内环挖空。注意：拆分不能改变真实地块范围，别为了过审把形状改掉。</p>
+<pre><code>// 错误：两个环 = 带洞
+"coordinates": [[外环...], [内环...]]
+
+// 正确：只有一个外环
+"coordinates": [[外环...]]</code></pre>
+
+<h2>四、多边形未闭合</h2>
+<p><strong>现象</strong>：最后一个坐标和第一个坐标不一样。人眼看着是个闭合的框，程序读到的是一个开口的折线。</p>
+<p><strong>规则</strong>：环的首尾必须完全相同（连数字都要一致，包括小数位）。</p>
+<p><strong>怎么改</strong>：把第一个坐标原样复制到数组末尾。注意复制<em>截断到 6 位之后</em>的值，否则首尾又会对不上。</p>
+
+<h2>五、顺带两个几何层面的坑</h2>
+<h3>1. 用线当地块</h3>
+<p>EUDR 只接受 <strong>Point</strong> 和 <strong>Polygon</strong>。田埂、道路画成 <code>LineString</code> 交上去，等于没有表达地块范围——线没有面积，不能作为地块几何。</p>
+
+<h3>2. 退化成一条线</h3>
+<p>顶点数量够了，但全部排在一条直线上，面积算出来是 0。这种情况最容易被忽略：报错信息说的是几何无效，而不是「点太少」。判断方法很直接——看面积是否为 0。</p>
+
+<h2>六、建议的修复顺序</h2>
+<ol>
+<li>先统一坐标精度（截到 6 位），否则闭合与重复顶点会反复出问题。</li>
+<li>检查几何类型是否为 Point / Polygon。</li>
+<li>检查每个环是否闭合、是否有重复顶点。</li>
+<li>检查是否自相交、是否有内环。</li>
+<li>最后核对面积与 <code>Area</code> 属性是否匹配。</li>
+</ol>
+
+<div class="box">
+<p><b>本工具怎么处理</b></p>
+<p>体检报告会把这些错误定位到具体要素和坐标，按红 / 黄 / 蓝分级：红色必须改（带洞、自相交、未闭合），黄色建议改（重复顶点、面积偏差），蓝色是提示。改完源码，地图和报告实时刷新。</p>
+</div>
+
+<div class="cta-box">
+<b>先拿你手上的文件跑一遍</b>
+<p>免费版可无限次查看、编辑、体检，带水印导出 5 次。纯本地运行，坐标不上传。</p>
+<a class="btn btn-primary" href="../../index.html#download">下载 Windows 版</a><a class="btn btn-ghost" href="../../index.html#faq">看常见问题</a>
+</div>
+
+<div class="related">
+<h2>接着看</h2>
+<ul>
+<li><a href="../coordinate-precision/">6 位小数截断后地块被「挤」变形</a></li>
+<li><a href="../coordinate-systems/">WGS84 / GCJ-02 / BD-09 怎么转</a></li>
+<li><a href="../upload-failures/">上传失败的 5 个非几何原因</a></li>
+</ul>
+</div>
+</article>
+</div>
+
+<footer><div class="wrap">
+<p>© 2026 EUDR GeoJSON Studio · 独立开发者作品</p>
+<p>本工具为独立开发，与欧盟委员会及 EUDR 信息系统运营方无关联。检查结果供参考，不能替代欧盟官方系统的判定。</p>
+</div></footer>
+</body>
+</html>
