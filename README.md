@@ -39,6 +39,16 @@ EUDR GeoJSON Studio is an offline Windows desktop tool for checking and editing 
 |---|---|
 | ![体检报告](shots/report.png) | ![图层面板](shots/layers.jpg) |
 
+## 延伸阅读
+
+地块坐标和 DDS 提交里踩过的问题，作者写成了系列文章，持续更新：
+
+- **先把文件弄清楚**：[EUDR 地块 GeoJSON 文件知多少（1）](https://mp.weixin.qq.com/s/a5BjWcjwG9d25UqfUHTFGQ) · [文件知多少（2）：点与面、四个必填字段](https://mp.weixin.qq.com/s/DbhKkZ9xjhP1iQENuINgDg) · [坐标系知多少：WGS84 / GCJ-02 / BD-09](https://mp.weixin.qq.com/s/mcWUxFwwizwGo6sLr8vksw)
+- **为什么会在地块坐标上被退回**：[先查这 4 种边界错误](https://mp.weixin.qq.com/s/BpL4k3hmkrNvB80rvcRqog) · [3 种几何不能用](https://mp.weixin.qq.com/s/TaE0yL_ZpitLIYxS5ON_FQ) · [6 位小数把地块「挤」变形](https://mp.weixin.qq.com/s/eybWquMN2RwWNTFPdjxj6w) · [GeoJSON 能打开 ≠ EUDR 能用](https://mp.weixin.qq.com/s/_tUqW7CEdj7uL3R2EUhN7w) · [文件加密与 25 MB](https://mp.weixin.qq.com/s/TGaQEXZiH_4RAzbFTS5zBQ)
+- **选工具与合规边界**：[常用编辑工具盘点](https://mp.weixin.qq.com/s/aYOA3NJpwRJE5x8exB8Ysg) · [专用地块编辑工具能做什么](https://mp.weixin.qq.com/s/aMWvd3uEp5k9tTEqnl83-Q) · [从录入到体检的完整流程](https://mp.weixin.qq.com/s/bn7sXbwendHNUvQI9517bQ) · [地块数据也需要注意中国法](https://mp.weixin.qq.com/s/1PEjJTGY6RxB33lTfXaNGw)
+
+<img src="shots/wechat-qr.jpg" width="180" alt="微信扫码关注 EUDR GeoJSON Studio">
+
 ## 下载与安装
 
 安装包约 110 MB，支持 Windows 10 及以上（64 位）。
