@@ -107,10 +107,23 @@ summary::-webkit-details-marker{display:none}
 summary::after{content:"+";position:absolute;right:2px;color:var(--green);font-size:18px;font-weight:400;line-height:1}
 details[open] summary::after{content:"−"}
 details p{font-size:14px;color:var(--sub);margin-top:10px;max-width:760px}
+.reading-in{display:grid;grid-template-columns:1fr 288px;gap:36px;align-items:start;margin-top:26px}
+.read-groups{min-width:0}
+.read-group h3{font-size:14px;font-weight:600;color:var(--sub);margin:22px 0 10px;letter-spacing:.02em}
+.read-group:first-child h3{margin-top:0}
+.reads{display:grid;grid-template-columns:repeat(auto-fit,minmax(248px,1fr));gap:10px}
+.reads a{display:flex;gap:9px;align-items:baseline;padding:11px 13px;border:1px solid var(--line);border-radius:9px;background:#fff;color:var(--ink);text-decoration:none;font-size:14px;line-height:1.5;transition:border-color .15s,background .15s}
+.reads a:hover{border-color:#bcd7c8;background:var(--mint)}
+.reads a i{font-style:normal;flex:none;font-size:12px;color:var(--muted);font-variant-numeric:tabular-nums}
+.reads a em{font-style:normal;margin-left:auto;flex:none;color:var(--muted);font-size:12px}
+.qr{border:1px solid var(--line);border-radius:14px;background:var(--mint);padding:16px;text-align:center;position:sticky;top:88px}
+.qr img{width:100%;height:auto;display:block;border-radius:10px;background:#fff;padding:10px}
+.qr b{display:block;font-size:14px;margin-top:12px}
+.qr p{font-size:12.5px;color:var(--sub);margin-top:6px;line-height:1.6}
 footer{border-top:1px solid var(--line);padding:30px 0;color:var(--muted);font-size:13px;text-align:center;background:var(--mint)}
 footer p+p{margin-top:6px}
 a{color:var(--green)}
-@media(max-width:760px){.hero{padding:48px 0 40px}h1{font-size:30px}.lead{font-size:16px}.hero-shot{margin-top:36px}.gallery{grid-template-columns:1fr}}
+@media(max-width:760px){.hero{padding:48px 0 40px}h1{font-size:30px}.lead{font-size:16px}.hero-shot{margin-top:36px}.gallery{grid-template-columns:1fr}.reading-in{grid-template-columns:1fr;gap:26px}.qr{position:static;max-width:300px;margin:0 auto}}
 @media(max-width:640px){nav a{display:none}nav a:last-child{display:inline;margin-left:0;font-size:14px}header .wrap{height:60px}}
 </style>
 <script>var _hmt=_hmt||[];(function(){var hm=document.createElement("script");hm.src="https://hm.baidu.com/hm.js?00e2f818f41fa058f63ef4e1d5b17333";var s=document.getElementsByTagName("script")[0];s.parentNode.insertBefore(hm,s);})();</script>
@@ -118,7 +131,7 @@ a{color:var(--green)}
 <body>
 <header><div class="wrap">
 <a class="logo" href="#"><img src="icon.png" alt="EUDR GeoJSON Studio 图标">EUDR <span>GeoJSON Studio</span></a>
-<nav><a href="#pain">痛点</a><a href="#features">功能</a><a href="#compare">对比</a><a href="#faq">常见问题</a><a href="#download">下载</a></nav>
+<nav><a href="#pain">痛点</a><a href="#features">功能</a><a href="#compare">对比</a><a href="#reading">文章</a><a href="#faq">常见问题</a><a href="#download">下载</a></nav>
 </div></header>
 
 <div class="hero"><div class="wrap hero-in">
@@ -201,6 +214,37 @@ a{color:var(--green)}
 </table></div>
 </div></section>
 
+<section id="reading"><div class="wrap">
+<h2>延伸阅读：EUDR 地块实操笔记<small>作者把地块坐标和 DDS 提交里踩过的坑写成了系列文章——从 GeoJSON 长什么样，一直写到为什么被退回</small></h2>
+<div class="reading-in">
+<div class="read-groups">
+<div class="read-group"><h3>先弄清楚文件长什么样</h3><div class="reads">
+<a href="https://mp.weixin.qq.com/s/a5BjWcjwG9d25UqfUHTFGQ" target="_blank" rel="noopener"><i>01</i>EUDR 地块 GeoJSON 文件知多少（1）<em>↗</em></a>
+<a href="https://mp.weixin.qq.com/s/DbhKkZ9xjhP1iQENuINgDg" target="_blank" rel="noopener"><i>02</i>文件知多少（2）：点与面、四个必填字段<em>↗</em></a>
+<a href="https://mp.weixin.qq.com/s/mcWUxFwwizwGo6sLr8vksw" target="_blank" rel="noopener"><i>03</i>坐标系知多少：WGS84 / GCJ-02 / BD-09<em>↗</em></a>
+</div></div>
+<div class="read-group"><h3>为什么会在地块坐标上被退回</h3><div class="reads">
+<a href="https://mp.weixin.qq.com/s/BpL4k3hmkrNvB80rvcRqog" target="_blank" rel="noopener"><i>04</i>地块被退？先查这 4 种边界错误<em>↗</em></a>
+<a href="https://mp.weixin.qq.com/s/TaE0yL_ZpitLIYxS5ON_FQ" target="_blank" rel="noopener"><i>05</i>地块不能随便画：3 种几何不能用<em>↗</em></a>
+<a href="https://mp.weixin.qq.com/s/eybWquMN2RwWNTFPdjxj6w" target="_blank" rel="noopener"><i>06</i>坐标只有 6 位小数？小心地块被「挤」变形<em>↗</em></a>
+<a href="https://mp.weixin.qq.com/s/_tUqW7CEdj7uL3R2EUhN7w" target="_blank" rel="noopener"><i>07</i>GeoJSON 能打开 ≠ EUDR 能用<em>↗</em></a>
+<a href="https://mp.weixin.qq.com/s/TGaQEXZiH_4RAzbFTS5zBQ" target="_blank" rel="noopener"><i>08</i>最后的坑：文件加密与 25 MB<em>↗</em></a>
+</div></div>
+<div class="read-group"><h3>选工具与合规边界</h3><div class="reads">
+<a href="https://mp.weixin.qq.com/s/aYOA3NJpwRJE5x8exB8Ysg" target="_blank" rel="noopener"><i>09</i>EUDR GeoJSON 常用编辑工具盘点<em>↗</em></a>
+<a href="https://mp.weixin.qq.com/s/aMWvd3uEp5k9tTEqnl83-Q" target="_blank" rel="noopener"><i>10</i>专用地块数据编辑工具：这个软件能做什么<em>↗</em></a>
+<a href="https://mp.weixin.qq.com/s/bn7sXbwendHNUvQI9517bQ" target="_blank" rel="noopener"><i>11</i>从录入到体检：完整走一遍流程<em>↗</em></a>
+<a href="https://mp.weixin.qq.com/s/1PEjJTGY6RxB33lTfXaNGw" target="_blank" rel="noopener"><i>12</i>地块数据也需要注意中国法<em>↗</em></a>
+</div></div>
+</div>
+<aside class="qr">
+<img src="shots/wechat-qr.jpg" width="480" height="480" loading="lazy" alt="EUDR GeoJSON Studio 微信贴图号二维码">
+<b>微信扫一扫，关注「EUDR GeoJSON Studio」</b>
+<p>新文章第一时间推送；遇到坐标报错，也可以直接在后台留言。</p>
+</aside>
+</div>
+</div></section>
+
 <section class="download" id="download"><div class="wrap">
 <div class="dl-row">
 <div><h2>下载与试用</h2><p>先用免费导出次数跑一遍你手上的真实文件</p></div>
@@ -216,6 +260,7 @@ a{color:var(--green)}
 <span>咨询邮箱：<a href="mailto:1962847099@qq.com">1962847099@qq.com</a></span>
 <span>机器码授权 · 一次购买绑定一台设备</span>
 <span>未授权版本：查看、编辑、体检不限次数，可带水印导出 5 次</span>
+<span><a href="#reading">关注贴图号</a>，第一时间看到 EUDR 地块实操更新</span>
 </div>
 </div></section>
 
