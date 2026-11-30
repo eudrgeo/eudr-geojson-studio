@@ -41,6 +41,11 @@ table{width:100%;border-collapse:collapse;margin-top:18px;font-size:14px}
 th,td{border:1px solid var(--line);padding:11px 13px;text-align:left;vertical-align:top}
 th{background:var(--mint);font-weight:600}
 td code{font-size:12.5px}
+.source{margin-top:40px;padding:16px 18px;border:1px solid var(--line);border-radius:10px;background:#fbfdfc;font-size:13px;color:var(--sub)}
+.source b{display:block;color:var(--ink);margin-bottom:2px;font-size:13.5px}
+.source ol{margin:8px 0 0 18px}
+.source li{margin-top:4px}
+.source a{color:var(--green)}
 .related{margin-top:46px;padding-top:24px;border-top:1px solid var(--line)}
 .related h2{font-size:16px;margin:0 0 12px}
 .related h2::before{display:none}

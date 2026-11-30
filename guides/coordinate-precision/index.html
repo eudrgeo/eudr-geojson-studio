@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>EUDR 坐标只有 6 位小数？截断后地块被「挤」变形的排查方法</title>
-<meta name="description" content="EUDR 要求坐标至少 6 位小数，但超过 6 位会被官方系统截断。截断可能让两个顶点重合，导致地块变形、几何被判无效。本文说明截断规则、经纬度顺序与坐标范围的检查方法。">
+<title>EUDR 坐标 6 位小数截断的排查方法</title>
+<meta name="description" content="坐标超过 6 位会被截断，截断可能让两个顶点重合、地块变形。本文说明截断规则、经纬度顺序与坐标范围的检查方法。">
 <meta name="robots" content="index,follow">
 <link rel="canonical" href="https://eudr-geojson-studio.pages.dev/guides/coordinate-precision/">
 <link rel="icon" type="image/png" href="../../icon.png">
-<meta property="og:title" content="EUDR 坐标只有 6 位小数？截断后地块被「挤」变形的排查方法">
-<meta property="og:description" content="坐标截断到 6 位后两个顶点重合，是 EUDR GeoJSON 被拒收的常见原因。">
+<meta property="og:title" content="EUDR 坐标 6 位小数截断的排查方法">
+<meta property="og:description" content="截断制造重复顶点，是 EUDR GeoJSON 被拒收的常见原因。">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://eudr-geojson-studio.pages.dev/guides/coordinate-precision/">
 <link rel="stylesheet" href="../guides.css">
@@ -112,6 +112,15 @@
 <b>先拿你手上的文件跑一遍</b>
 <p>免费版可无限次查看、编辑、体检，带水印导出 5 次。纯本地运行，坐标不上传。</p>
 <a class="btn btn-primary" href="../../index.html#download">下载 Windows 版</a><a class="btn btn-ghost" href="../../index.html#faq">看常见问题</a>
+</div>
+
+<div class="source">
+<b>资料来源</b>
+<ol>
+<li>欧盟委员会 EUDR 信息系统《GeoJSON File Description》：坐标精度要求至少 6 位小数，超位由系统截断；经纬度取值范围经度 ±180、纬度 ±90。<a href="https://acceptance.eudr.webcloud.ec.europa.eu/tracesnt/help/eudr-documentation/operator/geojson-description.html" target="_blank" rel="noopener">原文档</a></li>
+<li>坐标顺序 [经度, 纬度] 来自 GeoJSON 规范 <a href="https://datatracker.ietf.org/doc/html/rfc7946" target="_blank" rel="noopener">RFC 7946</a>。</li>
+<li>法规依据：《欧盟零毁林条例》(EU) 2023/1115 关于地块地理定位的要求。</li>
+</ol>
 </div>
 
 <div class="related">

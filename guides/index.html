@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EUDR 地块坐标指南：精度、边界、坐标系与上传</title>
+<meta name="description" content="EUDR 地块 GeoJSON 的四篇实操指南：坐标精度与截断、四种边界错误、坐标系转换、上传失败排查。">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://eudr-geojson-studio.pages.dev/guides/">
+<link rel="icon" type="image/png" href="../icon.png">
+<meta property="og:title" content="EUDR 地块坐标指南">
+<meta property="og:description" content="精度、边界、坐标系、上传失败——四篇实操指南。">
+<meta property="og:type" content="website">
+<meta property="og:url" content="https://eudr-geojson-studio.pages.dev/guides/">
+<link rel="stylesheet" href="guides.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "CollectionPage",
+  "name": "EUDR 地块坐标指南",
+  "description": "EUDR 地块 GeoJSON 的实操指南：坐标精度与截断、边界错误、坐标系转换、上传失败排查。",
+  "inLanguage": "zh-CN",
+  "url": "https://eudr-geojson-studio.pages.dev/guides/",
+  "hasPart": [
+    { "@type": "Article", "name": "坐标只有 6 位小数，地块为什么被「挤」变形了", "url": "https://eudr-geojson-studio.pages.dev/guides/coordinate-precision/" },
+    { "@type": "Article", "name": "地块被退，先查这 4 种边界错误", "url": "https://eudr-geojson-studio.pages.dev/guides/boundary-errors/" },
+    { "@type": "Article", "name": "WGS84、CGCS2000、GCJ-02、BD-09：你手上是哪一套坐标", "url": "https://eudr-geojson-studio.pages.dev/guides/coordinate-systems/" },
+    { "@type": "Article", "name": "几何全对，为什么还是传不上去", "url": "https://eudr-geojson-studio.pages.dev/guides/upload-failures/" }
+  ]
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    { "@type": "ListItem", "position": 1, "name": "首页", "item": "https://eudr-geojson-studio.pages.dev/" },
+    { "@type": "ListItem", "position": 2, "name": "指南", "item": "https://eudr-geojson-studio.pages.dev/guides/" }
+  ]
+}
+</script>
+</head>
+<body>
+<header><div class="wide">
+<a class="logo" href="../index.html"><img src="../icon.png" alt="EUDR GeoJSON Studio">EUDR <span>GeoJSON Studio</span></a>
+<div class="cta"><a href="../index.html">返回首页</a><a class="primary" href="../index.html#download">下载工具</a></div>
+</div></header>
+
+<div class="wrap">
+<p class="crumb"><a href="../index.html">首页</a><span>›</span>指南</p>
+
+<article>
+<h1>EUDR 地块坐标指南</h1>
+<p class="meta">更新于 2026-11-30 · 4 篇 · 关键词：EUDR / GeoJSON / 地块坐标</p>
+
+<p class="lead">提交尽职调查声明时，DDS 被卡住的原因集中在四处：坐标精度、边界拓扑、坐标系、以及文件本身的格式。这四篇按处理顺序排列，每篇都给出判断方法和修改方式。</p>
+
+<div class="related" style="border-top:0;padding-top:0;margin-top:30px">
+<ul style="grid-template-columns:1fr">
+<li><a href="coordinate-precision/"><b>1. 坐标只有 6 位小数，地块为什么被「挤」变形了</b><br><span style="color:#5b6b62;font-size:13px">截断制造重复顶点、经纬度顺序、数值范围检查</span></a></li>
+<li><a href="boundary-errors/"><b>2. 地块被退，先查这 4 种边界错误</b><br><span style="color:#5b6b62;font-size:13px">自相交、边界重叠、多边形带洞、首尾未闭合</span></a></li>
+<li><a href="coordinate-systems/"><b>3. WGS84、CGCS2000、GCJ-02、BD-09：你手上是哪一套</b><br><span style="color:#5b6b62;font-size:13px">四套坐标系的区别、转换路径、偏移自查</span></a></li>
+<li><a href="upload-failures/"><b>4. 几何全对，为什么还是传不上去</b><br><span style="color:#5b6b62;font-size:13px">加密、25 MB、Area 字符串、属性名、ISO2 国家代码</span></a></li>
+</ul>
+</div>
+
+<div class="box">
+<p><b>建议的顺序</b></p>
+<p>先统一坐标精度和坐标系（否则边界问题会反复出现），再处理几何拓扑，最后查文件与属性。四步都用同一个文件跑，改完一轮再提交。</p>
+</div>
+
+<div class="cta-box">
+<b>边看边体检</b>
+<p>免费版可无限次查看、编辑、体检，带水印导出 5 次。纯本地运行，坐标不上传。</p>
+<a class="btn btn-primary" href="../index.html#download">下载 Windows 版</a><a class="btn btn-ghost" href="../index.html#faq">看常见问题</a>
+</div>
+</article>
+</div>
+
+<footer><div class="wrap">
+<p>© 2026 EUDR GeoJSON Studio · 独立开发者作品</p>
+<p>本工具为独立开发，与欧盟委员会及 EUDR 信息系统运营方无关联。检查结果供参考，不能替代欧盟官方系统的判定。</p>
+</div></footer>
+</body>
+</html>

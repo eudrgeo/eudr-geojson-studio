@@ -3,12 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>EUDR GeoJSON 上传失败：几何没问题，为什么还是传不上去</title>
-<meta name="description" content="坐标和几何都没问题，EUDR 文件仍被拒？密码保护、25 MB 上限、Area 写成字符串、属性名拼错、国家代码不是 ISO2——五类非几何原因的排查清单。">
+<title>EUDR GeoJSON 上传失败的 5 个原因</title>
+<meta name="description" content="密码保护、超 25 MB、Area 写成字符串、属性名拼错、国家代码非 ISO2——非几何原因导致上传失败的排查清单。">
 <meta name="robots" content="index,follow">
 <link rel="canonical" href="https://eudr-geojson-studio.pages.dev/guides/upload-failures/">
 <link rel="icon" type="image/png" href="../../icon.png">
-<meta property="og:title" content="EUDR GeoJSON 上传失败：几何没问题，为什么还是传不上去">
+<meta property="og:title" content="EUDR GeoJSON 上传失败的 5 个原因">
 <meta property="og:description" content="密码保护、25 MB、Area 字符串、属性名大小写、国家代码——五类非几何原因。">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://eudr-geojson-studio.pages.dev/guides/upload-failures/">
@@ -119,6 +119,15 @@
 <b>先拿你手上的文件跑一遍</b>
 <p>免费版可无限次查看、编辑、体检，带水印导出 5 次。纯本地运行，坐标不上传。</p>
 <a class="btn btn-primary" href="../../index.html#download">下载 Windows 版</a><a class="btn btn-ghost" href="../../index.html#faq">看常见问题</a>
+</div>
+
+<div class="source">
+<b>资料来源</b>
+<ol>
+<li>欧盟委员会 EUDR 信息系统《GeoJSON File Description》常见错误第 14 项「数据类型：Area 写成字符串会被读成 0」、第 16 项「文件超过 25 MB」、第 8—10、12 项「属性名称与文件语法」。<a href="https://acceptance.eudr.webcloud.ec.europa.eu/tracesnt/help/eudr-documentation/operator/geojson-description.html" target="_blank" rel="noopener">原文档</a></li>
+<li>同一文档给出的体积优化建议：减少直线段冗余顶点、4 公顷以下地块改用单点表示。</li>
+<li>作者系列文章《GeoJSON 能打开 ≠ EUDR 能用》《EUDR 最后的坑：文件加密与 25MB》。</li>
+</ol>
 </div>
 
 <div class="related">

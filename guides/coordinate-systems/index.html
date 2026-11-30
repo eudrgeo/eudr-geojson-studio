@@ -3,12 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>EUDR 坐标系怎么选：WGS84、CGCS2000、GCJ-02、BD-09 的区别与转换</title>
-<meta name="description" content="EUDR 要求 WGS84 / EPSG:4326。高德、腾讯导出的 GCJ-02，百度导出的 BD-09，以及国内的 CGCS2000，都需要先转换再提交。本文说明四者区别、转换路径与偏移自查方法。">
+<title>EUDR 坐标系转换：WGS84 与 GCJ-02</title>
+<meta name="description" content="EUDR 要求 WGS84 / EPSG:4326。GCJ-02、BD-09、CGCS2000 都需先转换，本文给出四者区别、转换路径与偏移自查方法。">
 <meta name="robots" content="index,follow">
 <link rel="canonical" href="https://eudr-geojson-studio.pages.dev/guides/coordinate-systems/">
 <link rel="icon" type="image/png" href="../../icon.png">
-<meta property="og:title" content="EUDR 坐标系怎么选：WGS84、CGCS2000、GCJ-02、BD-09">
+<meta property="og:title" content="EUDR 坐标系转换：WGS84 与 GCJ-02">
 <meta property="og:description" content="高德、腾讯、百度导出的坐标不能直接提交 EUDR，先看清你手上的是哪一套。">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://eudr-geojson-studio.pages.dev/guides/coordinate-systems/">
@@ -115,6 +115,15 @@
 <b>先拿你手上的文件跑一遍</b>
 <p>免费版可无限次查看、编辑、体检，带水印导出 5 次。纯本地运行，坐标不上传。</p>
 <a class="btn btn-primary" href="../../index.html#download">下载 Windows 版</a><a class="btn btn-ghost" href="../../index.html#faq">看常见问题</a>
+</div>
+
+<div class="source">
+<b>资料来源</b>
+<ol>
+<li>欧盟委员会 EUDR 信息系统《GeoJSON File Description》：坐标系要求 WGS84（EPSG:4326），坐标顺序为经度在前。<a href="https://acceptance.eudr.webcloud.ec.europa.eu/tracesnt/help/eudr-documentation/operator/geojson-description.html" target="_blank" rel="noopener">原文档</a></li>
+<li>GeoJSON 规范 <a href="https://datatracker.ietf.org/doc/html/rfc7946" target="_blank" rel="noopener">RFC 7946</a>：默认坐标系为 WGS84，坐标顺序 [经度, 纬度]。</li>
+<li>GCJ-02（高德、腾讯）与 BD-09（百度）的偏移及逆向纠偏属通用测绘实践，不是官方规范的一部分；具体转换实现与精度需自行验证。</li>
+</ol>
 </div>
 
 <div class="related">

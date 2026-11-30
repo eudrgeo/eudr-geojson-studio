@@ -3,12 +3,12 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>EUDR 地块被退？先查这 4 种边界错误（自相交 / 重叠 / 带洞 / 未闭合）</title>
-<meta name="description" content="EUDR 地块 GeoJSON 被拒收，多数不是坐标数字写错，而是环的拓扑问题：坐标线交叉、边界重叠、多边形带洞、首尾未闭合。本文给出每种错误的判断方法与修复方式。">
+<title>EUDR 地块四种边界错误排查</title>
+<meta name="description" content="被拒收多不是坐标写错，而是环的拓扑问题：自相交、边界重叠、带洞、首尾未闭合。四种错误的判断方法与修复方式。">
 <meta name="robots" content="index,follow">
 <link rel="canonical" href="https://eudr-geojson-studio.pages.dev/guides/boundary-errors/">
 <link rel="icon" type="image/png" href="../../icon.png">
-<meta property="og:title" content="EUDR 地块被退？先查这 4 种边界错误">
+<meta property="og:title" content="EUDR 地块四种边界错误排查">
 <meta property="og:description" content="自相交、边界重叠、带洞、未闭合——四种环的拓扑错误，各自怎么判断、怎么改。">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://eudr-geojson-studio.pages.dev/guides/boundary-errors/">
@@ -107,6 +107,15 @@
 <b>先拿你手上的文件跑一遍</b>
 <p>免费版可无限次查看、编辑、体检，带水印导出 5 次。纯本地运行，坐标不上传。</p>
 <a class="btn btn-primary" href="../../index.html#download">下载 Windows 版</a><a class="btn btn-ghost" href="../../index.html#faq">看常见问题</a>
+</div>
+
+<div class="source">
+<b>资料来源</b>
+<ol>
+<li>欧盟委员会 EUDR 信息系统《GeoJSON File Description》常见错误第 15 项「多边形内部带洞」，第 5、6 项「几何类型与退化几何」。<a href="https://acceptance.eudr.webcloud.ec.europa.eu/tracesnt/help/eudr-documentation/operator/geojson-description.html" target="_blank" rel="noopener">原文档</a></li>
+<li>GeoJSON 规范 <a href="https://datatracker.ietf.org/doc/html/rfc7946" target="_blank" rel="noopener">RFC 7946</a>：LinearRing 必须闭合，且至少四个坐标。</li>
+<li>作者系列文章《EUDR 地块不能随便画：3 种几何不能用》。</li>
+</ol>
 </div>
 
 <div class="related">
