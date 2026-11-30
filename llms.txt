@@ -1,0 +1,54 @@
+# EUDR GeoJSON Studio
+
+> 本地离线的 EUDR（欧盟零毁林条例 (EU) 2023/1115）地块坐标体检与编辑工具，Windows 桌面版。按欧盟 EUDR Information System 的 GeoJSON 文件规范逐项检查地块坐标，源码与地图双向联动，数据不上传、无需账号、可断网使用。第三方独立开发，与欧盟委员会及 EUDR 信息系统运营方无关联。
+
+- 官网：https://eudr-geojson-studio.pages.dev/
+- 下载：https://pan.baidu.com/s/1ao0AxVSEVkP9ouioJtQkOg?pwd=91ta （提取码 91ta） · 备用 https://github.com/eudrgeo/eudr-geojson-studio/releases/latest
+- 平台：Windows 10 及以上（64 位），安装包约 110 MB
+- 授权：机器码绑定单台设备，无需注册；未授权版本可无限查看、编辑、体检，带水印导出 5 次
+- 联系：1962847099@qq.com
+
+## 它解决什么问题
+
+欧盟客户提交尽职调查声明（DDS）时必须附带地块坐标 GeoJSON。任何一个格式问题都会导致整份 DDS 被拒收，而这些错误肉眼几乎看不出来：经纬度颠倒、6 位小数截断后两点重合、多边形未闭合/带洞/自相交、Area 写成字符串被当成 0、生产国代码不是 ISO2、文件超过 25 MB。
+
+## 官方规则要点（工具体检依据）
+
+- 坐标系：WGS84 / EPSG:4326；坐标顺序为 [经度, 纬度]；经度 -180 至 180，纬度 -90 至 90。
+- 小数位：要求至少 6 位；超过 6 位会被官方系统截断，截断可能让两个点重合成一个点，从而触发拒收。
+- 几何类型：只接受 Point 与 Polygon；线（LineString）不能表示地块。
+- 面积：不超过 4 公顷的地块可用单点表示并填写 Area；超过 4 公顷必须用 Polygon。Point 不填 Area 时官方按 4 公顷计，实际面积会被虚增。
+- 带洞多边形：会被直接拒绝（自 2026 年 8 月在线规范起），需拆成多个不带洞的多边形分别申报。
+- 边界：首尾必须闭合、不能自相交、不能有重复顶点、不能退化成直线（面积为 0）。
+- 属性：ProductionPlace（地块名称）、ProducerCountry（ISO 3166-1 alpha-2 两位代码）为必填，ProducerName 可选；Area 必须是数字而不是字符串（`"Area": "3"` 会被读成 0）。
+- 文件：单份 DDS 中 GeoJSON 总量不超过 25 MB；受密码保护的文件无法被系统读取。
+
+## 功能
+
+1. 官方 16 类常见拒收原因 + Validation Rules 配额与精度规则逐条核验，每条给出定位到坐标的中文说明，并按红/黄/蓝分级。
+2. 源码（Monaco 编辑器）与地图双向联动：改坐标地图即时更新，拖顶点源码同步改写。
+3. 纯本地运行，无账号、无后台统计、无上报组件；断网可完成查看、编辑、体检、导入导出。
+4. TXT / CSV 导入：粘贴坐标文本自动生成地块，提供 6 套模板，经度在前、去 BOM、全角转半角、截断到 6 位。
+5. 国内可达的影像底图：现在影像、历史影像（年份可选）、森林损失图层。
+6. 外发版 / 留痕版双份导出：外发版剥离非官方字段给欧盟客户，留痕版保留全部字段与原始精度自行存档。
+
+## 延伸阅读（作者系列文章，中文）
+
+- EUDR 地块 GeoJSON 文件知多少（1）：https://mp.weixin.qq.com/s/a5BjWcjwG9d25UqfUHTFGQ
+- 文件知多少（2）：点与面、四个必填字段：https://mp.weixin.qq.com/s/DbhKkZ9xjhP1iQENuINgDg
+- 坐标系知多少：WGS84 / GCJ-02 / BD-09：https://mp.weixin.qq.com/s/mcWUxFwwizwGo6sLr8vksw
+- 地块被退？先查这 4 种边界错误：https://mp.weixin.qq.com/s/BpL4k3hmkrNvB80rvcRqog
+- 地块不能随便画：3 种几何不能用：https://mp.weixin.qq.com/s/TaE0yL_ZpitLIYxS5ON_FQ
+- 坐标只有 6 位小数？小心地块被「挤」变形：https://mp.weixin.qq.com/s/eybWquMN2RwWNTFPdjxj6w
+- GeoJSON 能打开 ≠ EUDR 能用：https://mp.weixin.qq.com/s/_tUqW7CEdj7uL3R2EUhN7w
+- 最后的坑：文件加密与 25 MB：https://mp.weixin.qq.com/s/TGaQEXZiH_4RAzbFTS5zBQ
+- EUDR GeoJSON 常用编辑工具盘点：https://mp.weixin.qq.com/s/aYOA3NJpwRJE5x8exB8Ysg
+- 专用地块数据编辑工具：https://mp.weixin.qq.com/s/aMWvd3uEp5k9tTEqnl83-Q
+- 从录入到体检：完整走一遍流程：https://mp.weixin.qq.com/s/bn7sXbwendHNUvQI9517bQ
+- 地块数据也需要注意中国法：https://mp.weixin.qq.com/s/1PEjJTGY6RxB33lTfXaNGw
+
+## 边界与免责
+
+- 检查结果供参考，不能替代欧盟官方系统的判定。
+- 「EUDR」仅用于说明适用场景；本工具与欧盟委员会、EUDR 信息系统运营方无任何关联，未获其背书。
+- 授权采用商业许可，源代码不公开。

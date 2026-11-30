@@ -5,3 +5,6 @@ User-agent: Baiduspider
 Allow: /
 
 Sitemap: https://eudr-geojson-studio.pages.dev/sitemap.xml
+
+# LLM / AI 检索用摘要
+# llms.txt: https://eudr-geojson-studio.pages.dev/llms.txt

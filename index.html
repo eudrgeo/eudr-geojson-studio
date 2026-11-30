@@ -27,6 +27,59 @@
   "offers": { "@type": "Offer", "price": "0", "priceCurrency": "CNY", "description": "免费下载使用。未授权版本查看、编辑、体检不限次数，可带水印导出 5 次；购买授权后解除导出限制，授权为付费，价格请咨询开发者。" }
 }
 </script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "FAQPage",
+  "mainEntity": [
+    {
+      "@type": "Question",
+      "name": "怎么下载安装？",
+      "acceptedAnswer": { "@type": "Answer", "text": "点击「下载 Windows 版」打开百度网盘分享页，提取码 91ta（链接里已带）。下载得到以 -setup.zip 结尾的压缩包，先解压，再双击里面的 -setup.exe 安装程序，按向导安装。国内从 GitHub 下载不稳定，GitHub 只作备用。" }
+    },
+    {
+      "@type": "Question",
+      "name": "运行安装包时 Windows 提示「已保护你的电脑」，怎么办？",
+      "acceptedAnswer": { "@type": "Answer", "text": "因为安装包没有购买代码签名证书，并不是检测到风险。点「更多信息」，再点「仍要运行」即可继续安装。" }
+    },
+    {
+      "@type": "Question",
+      "name": "网盘下载很慢怎么办？",
+      "acceptedAnswer": { "@type": "Answer", "text": "百度网盘对未安装客户端的用户会限速，安装包约 110 MB，耐心等几分钟即可；着急可以发邮件说明，安装包直接发送。" }
+    },
+    {
+      "@type": "Question",
+      "name": "EUDR 地块坐标至少要几位小数？",
+      "acceptedAnswer": { "@type": "Answer", "text": "法规要求至少 6 位小数。位数不足时官方系统会自动补零，但超过 6 位会被截断，截断可能把两个点压成同一个点从而触发拒收。本工具按截断后的坐标做体检，提前发现该问题。" }
+    },
+    {
+      "@type": "Question",
+      "name": "一个小地块可以用一个点表示吗？",
+      "acceptedAnswer": { "@type": "Answer", "text": "可以。面积不超过 4 公顷的地块允许用单点并填写 Area 属性；超过 4 公顷必须用 Polygon。Point 不填 Area 时官方默认按 4 公顷计，会虚增面积，建议明确填写。" }
+    },
+    {
+      "@type": "Question",
+      "name": "多边形能带洞吗？",
+      "acceptedAnswer": { "@type": "Answer", "text": "不能。自 2026 年 8 月的在线规范起，内部带洞的多边形会直接报错拒绝，需要拆成多个不带洞的多边形分别申报。" }
+    },
+    {
+      "@type": "Question",
+      "name": "GCJ-02 坐标（高德、腾讯地图导出的）能用吗？",
+      "acceptedAnswer": { "@type": "Answer", "text": "EUDR 要求 WGS84 / EPSG:4326。GCJ-02 需先转换为 WGS84，否则位置会偏移几百米，不要直接使用国内地图 App 导出的坐标提交。" }
+    },
+    {
+      "@type": "Question",
+      "name": "工具会把我的地块数据传出去吗？",
+      "acceptedAnswer": { "@type": "Answer", "text": "不会。工具为纯桌面应用，无账号体系、无上报端点。打开地图时会向地图服务商请求底图瓦片，请求里只有瓦片编号，不包含地块数据。断网时查看、编辑、体检、导入导出照常可用，只有影像底图需要联网。" }
+    },
+    {
+      "@type": "Question",
+      "name": "有 Mac 版吗？",
+      "acceptedAnswer": { "@type": "Answer", "text": "目前为 Windows 版。如需 Mac 版可来信说明，视需求量排期。" }
+    }
+  ]
+}
+</script>
 <style>
 :root{--ink:#16231d;--sub:#5b6b62;--muted:#8a9a90;--line:#dfe9e2;--green:#0f6e56;--green-d:#085041;--green-l:#e6f4ec;--mint:#f2faf5;--amber:#8a5a0b;--amber-bg:#fdf3dc;--bg:#fff}
 *{box-sizing:border-box;margin:0;padding:0}
