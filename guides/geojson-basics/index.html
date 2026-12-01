@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EUDR 地块 GeoJSON 文件结构：点、面与四个必填字段</title>
+<meta name="description" content="EUDR 提交的地块 GeoJSON 长什么样：Feature 与 FeatureCollection 的区别、Point 与 Polygon 怎么选、四个属性字段的写法，附可直接对照的完整示例。">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://eudr-geojson-studio.pages.dev/guides/geojson-basics/">
+<link rel="icon" type="image/png" href="../../icon.png">
+<meta property="og:title" content="EUDR 地块 GeoJSON 文件结构：点、面与四个必填字段">
+<meta property="og:description" content="Feature 还是 FeatureCollection、Point 还是 Polygon、四个属性字段怎么写——一次讲清楚。">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://eudr-geojson-studio.pages.dev/guides/geojson-basics/">
+<link rel="stylesheet" href="../guides.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "EUDR 地块 GeoJSON 文件结构：从点到面，以及四个必填字段",
+  "description": "EUDR 地块 GeoJSON 的文件结构、Point 与 Polygon 的选用规则、四个属性字段的写法与常见错误。",
+  "datePublished": "2026-12-01",
+  "dateModified": "2026-12-01",
+  "inLanguage": "zh-CN",
+  "author": { "@type": "Organization", "name": "EUDR GeoJSON Studio" },
+  "publisher": { "@type": "Organization", "name": "EUDR GeoJSON Studio" },
+  "mainEntityOfPage": "https://eudr-geojson-studio.pages.dev/guides/geojson-basics/"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    { "@type": "ListItem", "position": 1, "name": "首页", "item": "https://eudr-geojson-studio.pages.dev/" },
+    { "@type": "ListItem", "position": 2, "name": "指南", "item": "https://eudr-geojson-studio.pages.dev/guides/" },
+    { "@type": "ListItem", "position": 3, "name": "文件结构", "item": "https://eudr-geojson-studio.pages.dev/guides/geojson-basics/" }
+  ]
+}
+</script>
+</head>
+<body>
+<header><div class="wide">
+<a class="logo" href="../../index.html"><img src="../../icon.png" alt="EUDR GeoJSON Studio">EUDR <span>GeoJSON Studio</span></a>
+<div class="cta"><a href="../index.html">全部指南</a><a class="primary" href="../../index.html#download">下载工具</a></div>
+</div></header>
+
+<div class="wrap">
+<p class="crumb"><a href="../../index.html">首页</a><span>›</span><a href="../index.html">指南</a><span>›</span>文件结构</p>
+
+<article>
+<h1>EUDR 地块 GeoJSON 到底长什么样</h1>
+<p class="meta">更新于 2026-12-01 · 约 9 分钟 · 关键词：Feature / FeatureCollection / Point / Polygon / 必填字段</p>
+
+<p class="lead">供应商把一堆经纬度发过来，要整理成能提交给欧盟系统的 GeoJSON——第一步不是改格式，而是先搞清楚这个文件由哪几块组成。<strong>GeoJSON = 几何（geometry）+ 属性（properties）</strong>，前者说「地块在哪、多大」，后者说「这块地叫什么、属于谁」。缺任何一半，文件都是不完整的。</p>
+
+<h2>一、两种外壳：Feature 与 FeatureCollection</h2>
+
+<p>单个地块用 <code>Feature</code>，一份文件里有多块地就用 <code>FeatureCollection</code> 把它们装起来。实际提交时几乎都是后者——一个供应商通常对应好几块地。</p>
+
+<pre><code>{
+  "type": "FeatureCollection",
+  "features": [
+    { "type": "Feature", "properties": { ... }, "geometry": { ... } },
+    { "type": "Feature", "properties": { ... }, "geometry": { ... } }
+  ]
+}</code></pre>
+
+<p>注意两个容易写错的地方：</p>
+<ul>
+<li>外层是 <code>FeatureCollection</code> 时，必须有一个 <code>features</code> 数组，每条是独立的 <code>Feature</code>。</li>
+<li>不要在 <code>FeatureCollection</code> 上直接挂 <code>properties</code> 或 <code>geometry</code>——属性属于每一块地，不属于整个集合。</li>
+</ul>
+
+<h2>二、几何：Point 还是 Polygon</h2>
+
+<p>EUDR 只接受两种几何类型：<strong>Point</strong>（点）和 <strong>Polygon</strong>（面）。线（LineString）不能表示地块，因为线没有面积。</p>
+
+<h3>1. 什么时候用 Point</h3>
+
+<p>面积不超过 <strong>4 公顷</strong>的小地块，允许用一个点表示，同时在属性里填 <code>Area</code>。点的写法最简单：</p>
+
+<pre><code>"geometry": {
+  "type": "Point",
+  "coordinates": [105.123456, 30.123456]
+}</code></pre>
+
+<p>这里只有一个坐标对，所以是「一个方括号」，不是三层嵌套。这是最常见的格式错误之一。</p>
+
+<h3>2. 什么时候必须用 Polygon</h3>
+
+<p>超过 4 公顷就必须用面。<code>Polygon</code> 的 <code>coordinates</code> 是<strong>三层嵌套</strong>：最外层是「环的数组」，第二层是「一个环」，最内层是「一个坐标对」。</p>
+
+<pre><code>"geometry": {
+  "type": "Polygon",
+  "coordinates": [
+    [
+      [105.123456, 30.123456],
+      [105.124456, 30.123456],
+      [105.124456, 30.124456],
+      [105.123456, 30.124456],
+      [105.123456, 30.123456]
+    ]
+  ]
+}</code></pre>
+
+<p>三个硬性要求，缺一个就会被拒：</p>
+<ol>
+<li><strong>首尾坐标完全一致</strong>。最后一个点必须和第一个点一模一样，包括小数位。</li>
+<li><strong>只能有一个环</strong>。出现第二个方括号层（内环）就是带洞多边形，EUDR 直接拒收。</li>
+<li><strong>至少 4 个坐标</strong>。三个顶点加一个闭合点。</li>
+</ol>
+
+<h3>3. 坐标顺序：经度在前</h3>
+
+<p>GeoJSON 用的是 <code>[经度, 纬度]</code>，和平常口语里说「纬度、经度」的顺序正好相反。写反了地块会跑到地球另一侧——在中国，经度是 70～140 之间的正数，纬度是 3～54 之间的正数，两个数颠倒后通常一个会超出纬度 ±90 的合法范围，系统直接判无效。</p>
+
+<h2>三、属性：四个字段</h2>
+
+<table>
+<tr><th>字段</th><th>含义</th><th>是否必填</th><th>写法</th></tr>
+<tr><td><code>ProductionPlace</code></td><td>地块名称</td><td>必填</td><td>文本</td></tr>
+<tr><td><code>ProducerCountry</code></td><td>生产国</td><td>必填</td><td>ISO 3166-1 alpha-2 两位代码，如 <code>CN</code>、<code>BR</code></td></tr>
+<tr><td><code>ProducerName</code></td><td>生产者名称</td><td>可选</td><td>文本</td></tr>
+<tr><td><code>Area</code></td><td>地块面积（公顷）</td><td>Point 必带</td><td><strong>数字</strong>，不是字符串</td></tr>
+</table>
+
+<p>四个字段里有三个高频错误：</p>
+<ul>
+<li><strong>字段名大小写</strong>。<code>productionplace</code>、<code>Productionplace</code> 都识别不到，必须严格是 <code>ProductionPlace</code>。</li>
+<li><strong>国家代码</strong>。不能写「中国」「China」，也不能用三位代码 <code>CHN</code>。</li>
+<li><strong>Area 写成字符串</strong>。<code>"Area": "3"</code> 会被读成 0，<code>"Area": 3</code> 才对，就差一对引号。</li>
+</ul>
+
+<p>另一个常被忽略的点：<strong>Point 不填 Area 时，官方按 4 公顷计</strong>。也就是说，一块实际 0.5 公顷的地，如果不填面积，系统会当成 4 公顷——面积虚增 8 倍，后续按面积做的校验全部失真。</p>
+
+<h2>四、一份可直接对照的完整示例</h2>
+
+<p>把上面的部分拼起来，一个含两块地的完整文件是这样：</p>
+
+<pre><code>{
+  "type": "FeatureCollection",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "ProductionPlace": "FAZENDA TABOAO I",
+        "ProducerCountry": "BR",
+        "ProducerName": "Producer A",
+        "Area": 23.72
+      },
+      "geometry": {
+        "type": "Polygon",
+        "coordinates": [[
+          [-49.004616, -22.734322],
+          [-49.004675, -22.734318],
+          [-49.006830, -22.735260],
+          [-49.004616, -22.734322]
+        ]]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "ProductionPlace": "SMALL PLOT 2",
+        "ProducerCountry": "BR",
+        "Area": 2.39
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [-49.009249, -22.740009]
+      }
+    }
+  ]
+}</code></pre>
+
+<p>第一块是面（超过 4 公顷），第二块是点（不足 4 公顷并填了面积）。这个混合写法在实际提交里非常常见，也说明为什么必须同时会用两种几何。</p>
+
+<h2>五、文件层面还有两条</h2>
+<ul>
+<li><strong>扩展名</strong>：<code>.geojson</code> 或 <code>.json</code> 都可以，但内容必须是 JSON。把 Excel 改后缀成 <code>.geojson</code> 不会变成 GeoJSON。</li>
+<li><strong>体积</strong>：单份 DDS 里所有 GeoJSON 总量不超过 25 MB，算的是总和不是单个文件。</li>
+</ul>
+
+<div class="box">
+<p><b>本工具怎么处理</b></p>
+<p>左边是 Monaco 源码、右边是卫星影像，改坐标地图立刻动，在地图上拖顶点源码同步改写，能直接看出「经纬度写反了」这种肉眼难查的问题。体检报告会核对几何类型、环的闭合性、属性字段名与类型、ISO2 国家代码，按红 / 黄 / 蓝分级并定位到具体要素。</p>
+</div>
+
+<div class="cta-box">
+<b>先拿你手上的文件跑一遍</b>
+<p>免费版可无限次查看、编辑、体检，带水印导出 5 次。纯本地运行，坐标不上传。</p>
+<a class="btn btn-primary" href="../../index.html#download">下载 Windows 版</a><a class="btn btn-ghost" href="../../index.html#faq">看常见问题</a>
+</div>
+
+<div class="source">
+<b>资料来源</b>
+<ol>
+<li>欧盟委员会 EUDR 信息系统《GeoJSON File Description》常见错误第 8—10、12、14 项「属性名称、数据类型与国家代码」。<a href="https://acceptance.eudr.webcloud.ec.europa.eu/tracesnt/help/eudr-documentation/operator/geojson-description.html" target="_blank" rel="noopener">原文档</a></li>
+<li>GeoJSON 规范 <a href="https://datatracker.ietf.org/doc/html/rfc7946" target="_blank" rel="noopener">RFC 7946</a>：坐标顺序为经度在前，Polygon 的 LinearRing 必须闭合且至少四个坐标。</li>
+<li>作者系列文章《EUDR 地块 GeoJSON 文件知多少（1）（2）》。</li>
+</ol>
+</div>
+
+<div class="related">
+<h2>接着看</h2>
+<ul>
+<li><a href="../boundary-errors/">地块被退？先查这 4 种边界错误</a></li>
+<li><a href="../coordinate-precision/">6 位小数截断后地块被「挤」变形</a></li>
+<li><a href="../upload-failures/">上传失败的 5 个非几何原因</a></li>
+</ul>
+</div>
+</article>
+</div>
+
+<footer><div class="wrap">
+<p>© 2026 EUDR GeoJSON Studio · 独立开发者作品</p>
+<p>本工具为独立开发，与欧盟委员会及 EUDR 信息系统运营方无关联。检查结果供参考，不能替代欧盟官方系统的判定。</p>
+</div></footer>
+</body>
+</html>

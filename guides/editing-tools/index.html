@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EUDR GeoJSON 编辑工具怎么选：文本编辑器、QGIS、在线工具与专用工具</title>
+<meta name="description" content="四类 EUDR 地块 GeoJSON 编辑工具的实际差别：能不能可视化、能不能断网、数据会不会上传、能不能校验官方字段。附按场景选择的方法。">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://eudr-geojson-studio.pages.dev/guides/editing-tools/">
+<link rel="icon" type="image/png" href="../../icon.png">
+<meta property="og:title" content="EUDR GeoJSON 编辑工具怎么选">
+<meta property="og:description" content="文本编辑器、QGIS、geojson.io、专用工具——四类工具各自能做什么、不能做什么。">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://eudr-geojson-studio.pages.dev/guides/editing-tools/">
+<link rel="stylesheet" href="../guides.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "EUDR GeoJSON 编辑工具怎么选：四类工具的实际差别",
+  "description": "文本编辑器、QGIS、在线编辑器与 EUDR 专用工具在可视化、离线能力、数据安全与字段校验上的差异。",
+  "datePublished": "2026-12-01",
+  "dateModified": "2026-12-01",
+  "inLanguage": "zh-CN",
+  "author": { "@type": "Organization", "name": "EUDR GeoJSON Studio" },
+  "publisher": { "@type": "Organization", "name": "EUDR GeoJSON Studio" },
+  "mainEntityOfPage": "https://eudr-geojson-studio.pages.dev/guides/editing-tools/"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    { "@type": "ListItem", "position": 1, "name": "首页", "item": "https://eudr-geojson-studio.pages.dev/" },
+    { "@type": "ListItem", "position": 2, "name": "指南", "item": "https://eudr-geojson-studio.pages.dev/guides/" },
+    { "@type": "ListItem", "position": 3, "name": "编辑工具", "item": "https://eudr-geojson-studio.pages.dev/guides/editing-tools/" }
+  ]
+}
+</script>
+</head>
+<body>
+<header><div class="wide">
+<a class="logo" href="../../index.html"><img src="../../icon.png" alt="EUDR GeoJSON Studio">EUDR <span>GeoJSON Studio</span></a>
+<div class="cta"><a href="../index.html">全部指南</a><a class="primary" href="../../index.html#download">下载工具</a></div>
+</div></header>
+
+<div class="wrap">
+<p class="crumb"><a href="../../index.html">首页</a><span>›</span><a href="../index.html">指南</a><span>›</span>编辑工具</p>
+
+<article>
+<h1>改一个地块坐标，该用哪个工具</h1>
+<p class="meta">更新于 2026-12-01 · 约 8 分钟 · 关键词：QGIS / geojson.io / VS Code / 字段校验</p>
+
+<p class="lead">处理 EUDR 地块 GeoJSON 有四类工具可选，区别不在「谁功能多」，而在四个具体维度：<strong>能不能看见地块形状、能不能断网用、数据会不会离开你的电脑、能不能校验 EUDR 的官方字段</strong>。同一份文件，四个维度的答案不同，适合的场景就不同。</p>
+
+<h2>一、四个维度的实际含义</h2>
+
+<table>
+<tr><th>维度</th><th>为什么重要</th></tr>
+<tr><td>可视化</td><td>经纬度写反、地块跑到海里、坐标截断后形状被「挤」，这些只有画出来才看得见。纯文本改坐标等于闭眼改。</td></tr>
+<tr><td>离线</td><td>验厂常在林区、工厂车间，网络不稳。断网就打不开的工具，在现场等于不可用。</td></tr>
+<tr><td>数据是否上传</td><td>地块坐标是供应链核心资产，指向具体供应商的具体地块。上传到不明服务器有泄露风险，跨境场景还要考虑数据出境合规。</td></tr>
+<tr><td>字段校验</td><td>几何对了不等于能提交。属性名大小写、ISO2 国家代码、Area 是数字还是字符串，通用 GIS 工具一律不管。</td></tr>
+</table>
+
+<h2>二、四类工具各自的位置</h2>
+
+<h3>1. 文本编辑器（VS Code、Notepad++）</h3>
+<p><strong>能做的</strong>：直接改源码，有 JSON 语法高亮和括号匹配，装插件后能做 schema 校验。轻、快、免费。</p>
+<p><strong>做不到的</strong>：看不见地块形状。改错一个数字，文件依然合法，但地块位置错了——而这类错误提交时不会报「坐标错」，只会报几何异常，排查起来最费时间。</p>
+<p><strong>适用</strong>：只改某个属性字段（比如把 <code>ProductionPlace</code> 的名字修正）、批量查找替换、语法排查。</p>
+
+<h3>2. QGIS</h3>
+<p><strong>能做的</strong>：完整的 GIS 能力——加载影像、绘制和整形多边形、拓扑检查、坐标转换、批量导出 GeoJSON。对复杂空间处理是最强的。</p>
+<p><strong>做不到的</strong>：不认 EUDR 的业务规则。它不会告诉你「这块地超过 4 公顷却用了 Point」，也不会检查 <code>Area</code> 是不是字符串，属性字段的拼写全靠自己核对。学习成本也最高。</p>
+<p><strong>适用</strong>：需要做投影转换、大量地块批量整形、用影像判断地块真实边界。</p>
+
+<h3>3. 在线编辑器（geojson.io 一类）</h3>
+<p><strong>能做的</strong>：打开网页就能同时看到源码和地图，画点画面很快，适合临时看一眼。</p>
+<p><strong>做不到的</strong>：依赖网络；文件要上传到别人的服务器；同样不校验 EUDR 字段；多数只适合小文件。</p>
+<p><strong>适用</strong>：脱敏的数据、只用来看一眼形状对不对。</p>
+
+<h3>4. EUDR 专用工具</h3>
+<p><strong>能做的</strong>：把「看形状」和「查规则」放在同一个界面里——源码与地图双向联动，改一处另一处同步；内置官方 16 类拒收规则和字段校验，直接指出哪块地、哪个坐标有问题。</p>
+<p><strong>做不到的</strong>：不做通用 GIS 的深度空间分析；需要安装，不是网页。</p>
+<p><strong>适用</strong>：日常的 EUDR 地块数据整理与提交前体检，尤其是要反复改、反复验的场景。</p>
+
+<h2>三、按场景选</h2>
+<ul>
+<li><strong>只改一个字段名</strong> → 文本编辑器。打开、替换、保存，三十秒。</li>
+<li><strong>要做坐标系转换或大批量整形</strong> → QGIS。这是它的主场。</li>
+<li><strong>就想看一眼地块画得对不对，数据不敏感</strong> → 在线工具。</li>
+<li><strong>拿到供应商的坐标，要整理成能提交的文件</strong> → 专用工具。这条路上真正耗时的是「反复校验」，而不是「画」。</li>
+<li><strong>已经提交被退回，不知道错在哪</strong> → 先跑一遍体检定位问题，再决定用哪个工具改。</li>
+</ul>
+
+<h2>四、一次完整的处理流程</h2>
+
+<p>不管用哪个工具，从「一堆坐标」到「可交付文件」都是四步，顺序别乱：</p>
+
+<ol>
+<li><strong>导入</strong>。把供应商给的 Excel、TXT、CSV 里的经纬度整理成坐标序列。这一步最容易出错的是列顺序——确认哪一列是经度、哪一列是纬度，别靠列名猜。</li>
+<li><strong>看图</strong>。把地块画到影像上，先确认位置是对的。位置错了，后面所有校验都白做。</li>
+<li><strong>体检</strong>。按顺序查：坐标精度与顺序 → 几何类型 → 环的闭合与拓扑 → 属性字段与类型 → 文件体积。前一步不修完，后一步会反复报错。</li>
+<li><strong>导出</strong>。给欧盟客户的文件只保留官方字段；自己留档的保留全部字段和原始精度。这两份不要混用。</li>
+</ol>
+
+<div class="box">
+<p><b>一条实践建议</b></p>
+<p>体检要放在导出前，而不是提交后。被官方退回一轮，通常是几天起步；本地跑一遍几分钟。这也是为什么「编辑 + 校验在同一处」的工具能省时间——省的不是画图的力气，是来回等待的周期。</p>
+</div>
+
+<div class="cta-box">
+<b>先拿你手上的文件跑一遍</b>
+<p>免费版可无限次查看、编辑、体检，带水印导出 5 次。纯本地运行，坐标不上传。</p>
+<a class="btn btn-primary" href="../../index.html#download">下载 Windows 版</a><a class="btn btn-ghost" href="../../index.html#faq">看常见问题</a>
+</div>
+
+<div class="source">
+<b>资料来源</b>
+<ol>
+<li>欧盟委员会 EUDR 信息系统《GeoJSON File Description》常见错误清单（16 类）与 Validation Rules。<a href="https://acceptance.eudr.webcloud.ec.europa.eu/tracesnt/help/eudr-documentation/operator/geojson-description.html" target="_blank" rel="noopener">原文档</a></li>
+<li>GeoJSON 规范 <a href="https://datatracker.ietf.org/doc/html/rfc7946" target="_blank" rel="noopener">RFC 7946</a>。</li>
+<li>作者系列文章《EUDR GeoJSON 常用编辑工具盘点》《从录入到体检：完整走一遍流程》。</li>
+</ol>
+</div>
+
+<div class="related">
+<h2>接着看</h2>
+<ul>
+<li><a href="../geojson-basics/">EUDR 地块 GeoJSON 到底长什么样</a></li>
+<li><a href="../upload-failures/">上传失败的 5 个非几何原因</a></li>
+<li><a href="../coordinate-systems/">WGS84 / GCJ-02 / BD-09 怎么转</a></li>
+</ul>
+</div>
+</article>
+</div>
+
+<footer><div class="wrap">
+<p>© 2026 EUDR GeoJSON Studio · 独立开发者作品</p>
+<p>本工具为独立开发，与欧盟委员会及 EUDR 信息系统运营方无关联。检查结果供参考，不能替代欧盟官方系统的判定。</p>
+</div></footer>
+</body>
+</html>
