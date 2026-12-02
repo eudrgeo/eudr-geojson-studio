@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>EUDR 地块坐标指南：文件结构、精度、边界、坐标系与上传</title>
-<meta name="description" content="EUDR 地块 GeoJSON 的六篇实操指南：文件结构、坐标精度与截断、四种边界错误、坐标系转换、上传失败排查、编辑工具选型。">
+<title>EUDR 地块坐标指南：文件结构、精度、边界、坐标系、合规与上传</title>
+<meta name="description" content="EUDR 地块 GeoJSON 的七篇实操指南：文件结构、坐标精度与截断、四种边界错误、坐标系转换、上传失败排查、国内合规边界、编辑工具选型。">
 <meta name="robots" content="index,follow">
 <link rel="canonical" href="https://eudr-geojson-studio.pages.dev/guides/">
 <link rel="icon" type="image/png" href="../icon.png">
 <meta property="og:title" content="EUDR 地块坐标指南">
-<meta property="og:description" content="文件结构、精度、边界、坐标系、上传失败、工具选型——六篇实操指南。">
+<meta property="og:description" content="文件结构、精度、边界、坐标系、上传失败、国内合规、工具选型——七篇实操指南。">
 <meta property="og:type" content="website">
 <meta property="og:url" content="https://eudr-geojson-studio.pages.dev/guides/">
 <link rel="stylesheet" href="guides.css">
@@ -18,7 +18,7 @@
   "@context": "https://schema.org",
   "@type": "CollectionPage",
   "name": "EUDR 地块坐标指南",
-  "description": "EUDR 地块 GeoJSON 的实操指南：文件结构、坐标精度与截断、边界错误、坐标系转换、上传失败排查、编辑工具选型。",
+  "description": "EUDR 地块 GeoJSON 的实操指南：文件结构、坐标精度与截断、边界错误、坐标系转换、上传失败排查、国内合规边界、编辑工具选型。",
   "inLanguage": "zh-CN",
   "url": "https://eudr-geojson-studio.pages.dev/guides/",
   "hasPart": [
@@ -27,6 +27,7 @@
     { "@type": "Article", "name": "地块被退，先查这 4 种边界错误", "url": "https://eudr-geojson-studio.pages.dev/guides/boundary-errors/" },
     { "@type": "Article", "name": "WGS84、CGCS2000、GCJ-02、BD-09：你手上是哪一套坐标", "url": "https://eudr-geojson-studio.pages.dev/guides/coordinate-systems/" },
     { "@type": "Article", "name": "几何全对，为什么还是传不上去", "url": "https://eudr-geojson-studio.pages.dev/guides/upload-failures/" },
+    { "@type": "Article", "name": "文件做对了，不代表可以直接发出去", "url": "https://eudr-geojson-studio.pages.dev/guides/china-law/" },
     { "@type": "Article", "name": "改一个地块坐标，该用哪个工具", "url": "https://eudr-geojson-studio.pages.dev/guides/editing-tools/" }
   ]
 }
@@ -53,9 +54,9 @@
 
 <article>
 <h1>EUDR 地块坐标指南</h1>
-<p class="meta">更新于 2026-12-01 · 6 篇 · 关键词：EUDR / GeoJSON / 地块坐标</p>
+<p class="meta">更新于 2026-12-01 · 7 篇 · 关键词：EUDR / GeoJSON / 地块坐标</p>
 
-<p class="lead">提交尽职调查声明时，DDS 被卡住的原因集中在六处：文件结构没搞清楚、坐标精度被截断、边界拓扑出错、坐标系不匹配、文件本身的格式问题，以及用错了工具。前五篇按处理顺序排列，最后一篇讲选型。每篇都给出判断方法和修改方式。</p>
+<p class="lead">提交尽职调查声明时，DDS 被卡住的原因集中在七处：文件结构没搞清楚、坐标精度被截断、边界拓扑出错、坐标系不匹配、文件本身的格式问题、数据收集与对外提供涉及国内合规，以及用错了工具。前六篇按处理顺序排列，最后一篇讲选型。每篇都给出判断方法和修改方式。</p>
 
 <div class="related" style="border-top:0;padding-top:0;margin-top:30px">
 <ul style="grid-template-columns:1fr">
@@ -64,13 +65,14 @@
 <li><a href="boundary-errors/"><b>3. 地块被退，先查这 4 种边界错误</b><br><span style="color:#5b6b62;font-size:13px">自相交、边界重叠、多边形带洞、首尾未闭合</span></a></li>
 <li><a href="coordinate-systems/"><b>4. WGS84、CGCS2000、GCJ-02、BD-09：你手上是哪一套</b><br><span style="color:#5b6b62;font-size:13px">四套坐标系的区别、转换路径、偏移自查</span></a></li>
 <li><a href="upload-failures/"><b>5. 几何全对，为什么还是传不上去</b><br><span style="color:#5b6b62;font-size:13px">加密、25 MB、Area 字符串、属性名、ISO2 国家代码</span></a></li>
-<li><a href="editing-tools/"><b>6. 改一个地块坐标，该用哪个工具</b><br><span style="color:#5b6b62;font-size:13px">文本编辑器、QGIS、在线工具、专用工具的四维对比与选型</span></a></li>
+<li><a href="china-law/"><b>6. 文件做对了，不代表可以直接发出去</b><br><span style="color:#5b6b62;font-size:13px">834 / 835 号令、个人信息、数据出境与交付前自查</span></a></li>
+<li><a href="editing-tools/"><b>7. 改一个地块坐标，该用哪个工具</b><br><span style="color:#5b6b62;font-size:13px">文本编辑器、QGIS、在线工具、专用工具的四维对比与选型</span></a></li>
 </ul>
 </div>
 
 <div class="box">
 <p><b>建议的顺序</b></p>
-<p>先用第 1 篇确认文件结构没问题，再统一坐标精度和坐标系（否则边界问题会反复出现），然后处理几何拓扑，接着查文件与属性，最后按场景选工具。前五步都用同一个文件跑，改完一轮再提交。</p>
+<p>先用第 1 篇确认文件结构没问题，再统一坐标精度和坐标系（否则边界问题会反复出现），然后处理几何拓扑，接着查文件与属性，第 6 篇确认数据来源与对外提供的边界，最后按场景选工具。前六步都用同一个文件跑，改完一轮再提交。</p>
 </div>
 
 <div class="cta-box">

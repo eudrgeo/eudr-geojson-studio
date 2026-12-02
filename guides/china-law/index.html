@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>EUDR 地块数据的国内合规边界：数据来源、个人信息与出境</title>
+<meta name="description" content="整理出符合 EUDR 格式的 GeoJSON 只是第一步。数据从哪来、含哪些信息、交给谁，涉及产业链供应链信息收集、个人信息保护与数据出境，附交付前自查清单。">
+<meta name="robots" content="index,follow">
+<link rel="canonical" href="https://eudr-geojson-studio.pages.dev/guides/china-law/">
+<link rel="icon" type="image/png" href="../../icon.png">
+<meta property="og:title" content="EUDR 地块数据的国内合规边界">
+<meta property="og:description" content="数据来源、个人信息、数据出境——EUDR 地块数据交付前的三个非技术问题。">
+<meta property="og:type" content="article">
+<meta property="og:url" content="https://eudr-geojson-studio.pages.dev/guides/china-law/">
+<link rel="stylesheet" href="../guides.css">
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "Article",
+  "headline": "EUDR 地块数据的国内合规边界：数据来源、个人信息与出境",
+  "description": "EUDR 地块数据在收集、整理与对外提供环节涉及的国内合规问题，含交付前自查清单。",
+  "datePublished": "2026-12-01",
+  "dateModified": "2026-12-01",
+  "inLanguage": "zh-CN",
+  "author": { "@type": "Organization", "name": "EUDR GeoJSON Studio" },
+  "publisher": { "@type": "Organization", "name": "EUDR GeoJSON Studio" },
+  "mainEntityOfPage": "https://eudr-geojson-studio.pages.dev/guides/china-law/"
+}
+</script>
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BreadcrumbList",
+  "itemListElement": [
+    { "@type": "ListItem", "position": 1, "name": "首页", "item": "https://eudr-geojson-studio.pages.dev/" },
+    { "@type": "ListItem", "position": 2, "name": "指南", "item": "https://eudr-geojson-studio.pages.dev/guides/" },
+    { "@type": "ListItem", "position": 3, "name": "国内合规", "item": "https://eudr-geojson-studio.pages.dev/guides/china-law/" }
+  ]
+}
+</script>
+</head>
+<body>
+<header><div class="wide">
+<a class="logo" href="../../index.html"><img src="../../icon.png" alt="EUDR GeoJSON Studio">EUDR <span>GeoJSON Studio</span></a>
+<div class="cta"><a href="../index.html">全部指南</a><a class="primary" href="../../index.html#download">下载工具</a></div>
+</div></header>
+
+<div class="wrap">
+<p class="crumb"><a href="../../index.html">首页</a><span>›</span><a href="../index.html">指南</a><span>›</span>国内合规</p>
+
+<article>
+<h1>文件做对了，不代表可以直接发出去</h1>
+<p class="meta">更新于 2026-12-01 · 约 10 分钟 · 关键词：数据来源 / 个人信息 / 数据出境 / 产业链供应链</p>
+
+<p class="lead">把供应商的坐标整理成符合 EUDR 规范的 GeoJSON，是技术活。但数据<strong>从哪来、含哪些信息、最后交给谁</strong>，是另一层问题，而且不会在体检报告里报错。这一层出问题的代价，往往比格式被退回高得多。</p>
+
+<p>本文只从数据处理的角度做梳理，不构成法律意见。具体适用请以现行法规和主管部门解释为准。</p>
+
+<h2>一、先厘清一个常见误解</h2>
+
+<p>谈到国内规定，很多人会直接跳到两个极端：要么觉得「做 EUDR 就是替外国人收集本国供应链数据，不能做」，要么觉得「客户要就得给，不用管」。</p>
+
+<p>这两种理解都不准确。下面两条行政法规，条文本身说的都不是这个意思。</p>
+
+<h2>二、834 号令：规范的是「怎么收集」</h2>
+
+<p><strong>《国务院关于产业链供应链安全的规定》</strong>（国务院令第 834 号，2026 年 4 月 7 日公布施行）围绕产业链供应链安全建立了一套工作机制，其中与出口企业关系最直接的是<strong>第十三条</strong>——</p>
+
+<div class="box warn">
+<p><b>《国务院关于产业链供应链安全的规定》第十三条</b></p>
+<p>任何组织或个人违反我国法律、行政法规、部门规章及国家有关规定，在我国境内开展与产业链供应链相关的调查或信息收集活动的，有关部门可以依法采取相应处理措施。</p>
+</div>
+
+<p>关键在于「<strong>违反……规定</strong>」这个前提。正常准备 EUDR 资料本身并不被禁止，条文约束的是<strong>收集活动的方式是否合法</strong>：有没有骗取、有没有超出必要范围、有没有侵犯他人合法权益、有没有违反其他法律法规。换句话说，合规的尽调资料整理在射程之外，不合规的信息收集在射程之内。</p>
+
+<h2>三、835 号令：规范的是「对方的管辖能不能伸进来」</h2>
+
+<p><strong>《中华人民共和国反外国不当域外管辖条例》</strong>（国务院令第 835 号，同日公布施行）针对的是外国国家违反国际法和国际关系基本准则实施的<strong>不当域外管辖措施</strong>。条例第七条规定了中方可以采取的反制措施，其中一项是「禁止或者限制中国境内的组织、个人向其提供数据、个人信息，与其进行有关交易、合作等活动」。</p>
+
+<p>这一条容易被误读成「以后不能给境外客户数据了」。实际上它的触发前提是<strong>对方被认定实施了不当域外管辖措施并被列入相应清单</strong>，属于定向反制，不是普遍禁令。对绝大多数正常出口业务来说，它不构成直接障碍。</p>
+
+<p>但它确实提示了一件事：<strong>不能笼统地认为「客户要什么就给什么」</strong>。对方是谁、要求基于什么依据、要求的数据范围是否合理，都值得看一眼。</p>
+
+<h2>四、一份地块数据里，到底装了什么</h2>
+
+<p>技术上它只是几个经纬度。但在真实项目里，一份地块数据通常还连着这些东西：</p>
+
+<ul>
+<li><strong>供应商主体信息</strong>：企业名称、地址、统一社会信用代码</li>
+<li><strong>联系人信息</strong>：姓名、手机号、微信号——这类属于个人信息</li>
+<li><strong>采购记录</strong>：数量、批次、价格、结算方式——属于商业敏感信息</li>
+<li><strong>地块与产品的对应关系</strong>：哪块地供哪批货，这层关系本身就是供应链画像</li>
+</ul>
+
+<p>这里有个需要特别说明的点：<strong>地块坐标本身并不当然属于「重要数据」</strong>。是否构成重要数据，要看具体内容、规模、用途和行业规定，不能一概而论，也不能因为「涉及地理信息」就默认升级为重要数据。但反过来同样成立——不能因为「只是经纬度」就认为它一定没有敏感性。</p>
+
+<h2>五、交付前的自查清单</h2>
+
+<p>下面这些不解决技术问题，但决定你交出去的东西会不会带来别的麻烦。</p>
+
+<h3>1. 最小必要</h3>
+<p>只收集和提供业务确实需要的信息。EUDR 要求的是地块位置与相关属性，不是供应商的全套档案。整理时容易顺手把整张 Excel 一起打包——附件里往往带着用不上的列。</p>
+
+<h3>2. 个人信息先看再给</h3>
+<p>联系人姓名、手机号这类信息，判断是否确有必要对外提供。多数情况下客户需要的是<strong>主体信息</strong>，不是<strong>具体经办人</strong>。能脱敏就脱敏，能删就删。</p>
+
+<h3>3. 判断是否构成数据出境</h3>
+<p>把文件发给境外客户、上传到境外平台、让境外服务机构处理，都可能构成数据出境，需要结合《数据安全法》《个人信息保护法》以及现行的数据出境管理规定判断适用哪条路径。规模小、不含个人信息的情形通常负担较轻，但「通常」不等于「一定」。</p>
+
+<h3>4. 用书面约定固定边界</h3>
+<p>与境外客户、服务机构之间，尽量提前明确<strong>数据用途、使用范围、保存期限和保密责任</strong>，并落到书面。口头说「只用于报关」没有约束力，出了问题也无法追溯。</p>
+
+<h3>5. 留痕</h3>
+<p>谁提供的、什么时候提供、提供了哪些字段、基于什么要求提供——留一份记录。真被问起时，这份记录比任何解释都有用。</p>
+
+<h2>六、对 GIS 处理环节的具体提醒</h2>
+
+<p>从数据处理的角度，能本地完成的就别上传：</p>
+
+<ul>
+<li>坐标整理、格式转换、几何检查、属性核对——这些都不需要联网</li>
+<li>用在线工具打开地块文件，等于把文件传到了第三方服务器</li>
+<li>体检报告里如果带着供应商名称和坐标，它本身就是一份敏感文件，别随手发群里</li>
+</ul>
+
+<p>但要说清楚一件事：<strong>本地处理只解决「数据不额外扩散」，不自动满足所有合规要求</strong>。数据来源是否合法、出境是否需要走路径、约定是否到位，这些和工具无关。</p>
+
+<div class="box">
+<p><b>一句话总结</b></p>
+<p>格式合规决定「能不能提交」，数据合规决定「能不能交出去」。前者靠工具几分钟能查完，后者需要你在动手收集之前就想清楚。</p>
+</div>
+
+<div class="cta-box">
+<b>至少把技术这一层做扎实</b>
+<p>纯本地运行，坐标不上传、无账号、无上报组件，断网可用。免费版可无限次查看、编辑、体检。</p>
+<a class="btn btn-primary" href="../../index.html#download">下载 Windows 版</a><a class="btn btn-ghost" href="../../index.html#faq">看常见问题</a>
+</div>
+
+<div class="source">
+<b>资料来源</b>
+<ol>
+<li>《国务院关于产业链供应链安全的规定》（国务院令第 834 号，2026 年 3 月 13 日国务院第 81 次常务会议通过，2026 年 4 月 7 日公布施行），第十三条。<a href="https://www.gov.cn/zhengce/content/202604/content_7064837.htm" target="_blank" rel="noopener">中国政府网</a></li>
+<li>《中华人民共和国反外国不当域外管辖条例》（国务院令第 835 号，2026 年 3 月 27 日国务院第 82 次常务会议通过，2026 年 4 月 7 日公布施行），第三条、第七条。<a href="https://www.gov.cn/zhengce/content/202604/content_7065398.htm" target="_blank" rel="noopener">中国政府网</a></li>
+<li>《中华人民共和国数据安全法》《中华人民共和国个人信息保护法》。</li>
+<li>欧盟委员会 EUDR 信息系统《GeoJSON File Description》，关于地块地理位置信息的要求。<a href="https://acceptance.eudr.webcloud.ec.europa.eu/tracesnt/help/eudr-documentation/operator/geojson-description.html" target="_blank" rel="noopener">原文档</a></li>
+</ol>
+<p style="margin-top:12px;font-size:13px;color:#5b6b62">本文从数据处理角度分享个人理解，不构成法律意见。具体要求以现行法规及主管部门解释为准。</p>
+</div>
+
+<div class="related">
+<h2>接着看</h2>
+<ul>
+<li><a href="../geojson-basics/">EUDR 地块 GeoJSON 到底长什么样</a></li>
+<li><a href="../editing-tools/">改一个地块坐标，该用哪个工具</a></li>
+<li><a href="../upload-failures/">上传失败的 5 个非几何原因</a></li>
+</ul>
+</div>
+</article>
+</div>
+
+<footer><div class="wrap">
+<p>© 2026 EUDR GeoJSON Studio · 独立开发者作品</p>
+<p>本工具为独立开发，与欧盟委员会及 EUDR 信息系统运营方无关联。检查结果供参考，不能替代欧盟官方系统的判定。</p>
+</div></footer>
+</body>
+</html>
