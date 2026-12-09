@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>EUDR GeoJSON 上传失败的 5 个原因</title>
-<meta name="description" content="密码保护、超 25 MB、Area 写成字符串、属性名拼错、国家代码非 ISO2——非几何原因导致上传失败的排查清单。">
+<title>EUDR GeoJSON 上传失败：非几何原因排查（官方 16 项对照）</title>
+<meta name="description" content="边界和坐标都改对了还是传不上去？按欧盟 EUDR 信息系统官方 GeoJSON 文件说明的常见错误第 8—16 项逐条排查：密码保护、25 MB 上限、Area 写成字符串、属性名大小写、ISO2 国家代码、Type I 与 Type II 差异。">
 <meta name="robots" content="index,follow">
 <link rel="canonical" href="https://eudr-geojson-studio.pages.dev/guides/upload-failures/">
 <link rel="icon" type="image/png" href="../../icon.png">
-<meta property="og:title" content="EUDR GeoJSON 上传失败的 5 个原因">
-<meta property="og:description" content="密码保护、25 MB、Area 字符串、属性名大小写、国家代码——五类非几何原因。">
+<meta property="og:title" content="EUDR GeoJSON 上传失败：非几何原因排查（官方 16 项对照）">
+<meta property="og:description" content="密码保护、25 MB 上限、Area 字符串、属性名大小写、ISO2 国家代码、Type I / Type II 差异——逐条对上官方错误编号。">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://eudr-geojson-studio.pages.dev/guides/upload-failures/">
 <link rel="stylesheet" href="../guides.css">
@@ -18,9 +18,9 @@
   "@context": "https://schema.org",
   "@type": "Article",
   "headline": "EUDR GeoJSON 上传失败：几何没问题，为什么还是传不上去",
-  "description": "密码保护、25 MB 上限、Area 写成字符串、属性名拼错、国家代码不是 ISO2——非几何原因的上传失败排查清单。",
+  "description": "按欧盟 EUDR 信息系统官方 GeoJSON 文件说明的常见错误第 8—16 项，逐条排查非几何原因的上传失败：密码保护、25 MB、Area 字符串、属性名大小写、ISO2 国家代码、Type I 与 Type II 差异。",
   "datePublished": "2026-11-30",
-  "dateModified": "2026-11-30",
+  "dateModified": "2026-12-09",
   "inLanguage": "zh-CN",
   "author": { "@type": "Organization", "name": "EUDR GeoJSON Studio" },
   "publisher": { "@type": "Organization", "name": "EUDR GeoJSON Studio" },
@@ -50,69 +50,140 @@
 
 <article>
 <h1>几何全对，为什么还是传不上去</h1>
-<p class="meta">更新于 2026-11-30 · 约 8 分钟 · 关键词：25MB / Area 字符串 / ISO2 / 属性名</p>
+<p class="meta">更新于 2026-12-09 · 约 13 分钟 · 关键词：25 MB / Area 字符串 / ISO2 / Type I Type II</p>
 
-<p class="lead">「GeoJSON 能在电脑上打开」和「EUDR 系统能用」是两件事。边界、坐标都改好了还上传失败，剩下的原因基本都在文件本身和属性里，而且都不会在本地编辑器里报错。</p>
+<p class="lead">「GeoJSON 能在电脑上打开」和「EUDR 系统能收」是两件事。如果一个文件的边界、坐标、闭合都已经改好，上传仍然失败，剩下的原因几乎都落在文件外壳和属性上——而且这些都不会在你本地的编辑器里报任何错。</p>
 
-<h2>一、文件层面</h2>
+<p>欧盟委员会《EUDR GeoJSON File Description》（2026 年 8 月 17 日更新）在文末列了 16 项 common errors，其中第 8 至 16 项全部是非几何问题。本文按这份官方清单逐条拆开，每一条都给出原文、判定逻辑和可对照的最小示例。</p>
 
-<h3>1. 文件被加了密码</h3>
-<p>为了传输安全，很多人会把文件压缩并设密码，或者导出成受保护的 PDF/压缩包再改名。<strong>受密码保护的文件，系统读不了</strong>，不会问你密码，直接处理失败。</p>
-<p class="no">提交前确认文件没有加密、没有压缩包外壳。</p>
+<h2>一、先把官方清单读一遍</h2>
+<p>原文 16 项里，与几何无关的是这些（编号沿用官方文档，便于你回去核对）：</p>
+<blockquote>
+<p>8. File syntax errors (e.g. missing ")" or "}").</p>
+<p>9. Invalid property names (e.g. "geometry" or incorrect property keyword case – "productionplace" instead of "ProductionPlace").</p>
+<p>10. Invalid file format (e.g. PDF, txt).</p>
+<p>11. Invalid coordinate range (outside the value ranges 90/-90 or 180/-180).</p>
+<p>12. Invalid producer country ISO2 code.</p>
+<p>13. Password-protected files.</p>
+<p>14. Data representation issues: For example, <code>"Area": "3"</code> instead of <code>"Area": 3</code> will result in area = 0 because the value 3 in quotes is not recognized as a number which is what is expected.</p>
+<p>15. Polygons with holes inside.</p>
+<p>16. GeoJSON files exceeding 25 Mb size limit.</p>
+</blockquote>
+<p>注意第 9 项，官方是拿 <code>"productionplace"</code> 和 <code>"ProductionPlace"</code> 直接做例子的。这不是理论风险，是官方遇到过的高频情况。</p>
 
-<h3>2. 超过 25 MB</h3>
-<p>欧盟委员会对<strong>单份 DDS 提交</strong>设了 25 MB 上限，而且算的是这次提交里<strong>所有 GeoJSON 文件的总量</strong>，不是单个文件。几百个地块、每个地块几十上百个顶点时，很容易超。</p>
-<p>官方给的两个优化方向：</p>
+<h2>二、文件层面</h2>
+
+<h3>1. 文件被加了密码（第 13 项）</h3>
+<p>原文只有一句：<em>Password-protected files.</em> 没有更多解释。</p>
+<p>实际业务里这比想象中常见：为了传输安全，把 GeoJSON 打包成 zip 并设了密码，或者导出成受保护的 PDF 再改后缀。系统读文件时不会来找你要密码，它只是读不出来，然后这一份提交就被判失败。</p>
+<p class="no">提交前确认文件没有加密、没有压缩包外壳、没有被 Office 之类的程序做过保护。</p>
+
+<h3>2. 超过 25 MB（第 16 项）</h3>
+<p>原文：</p>
+<blockquote>
+<p>The system has a file size limit of 25 Mb for individual DDS submissions, which includes the total size of uploaded GeoJSON files.</p>
+</blockquote>
+<p>两个容易被忽略的点：单位是 <strong>Mb</strong>，而且算的是<strong>这一次提交里所有 GeoJSON 文件的总和</strong>，不是单个文件。你把 8 个地块拆成 8 个文件分别上传，只要在同一次 DDS 里，体积照样累加。</p>
+<p>体积到底有多快就撑满？一个坐标对 <code>[-49.004616,-22.734322]</code> 大约 26 个字节，加上逗号和换行，一个顶点按 28 字节估。一个 1000 顶点的地块约 28 KB，一万个顶点约 280 KB。听起来很宽松，但无人机航测导出的地块常常是<strong>每 5 到 10 米补一个点</strong>，一个几十公顷的果园轻易上万个顶点，几百个地块一叠加就过线了。</p>
+<p>官方给的优化方向只有两条：</p>
 <ul>
-<li><strong>减少直线段上的冗余顶点</strong>。一条直边只需要两个端点，不需要每 5 到 10 米补一个点。这是体积膨胀最主要的原因。</li>
-<li><strong>4 公顷以下的地块改用单点</strong>。面积不超过 4 公顷允许用 Point 表示，并填写 <code>Area</code>；超过 4 公顷必须用 Polygon。</li>
+<li><strong>减少直线段上的冗余顶点</strong>。一条直边只需要两个端点。原文写的是 <em>using only two points to define a line instead of adding coordinates at frequent intervals (e.g., every 5-10 meters)</em>。这是体积膨胀最主要的来源。</li>
+<li><strong>4 公顷以下的地块改用单点</strong>。原文写的是 <em>Using single geolocation points to represent plots under 4 hectares, rather than creating polygons</em>。</li>
 </ul>
-<p class="ok">精简后再看体积，不要靠删地块来压大小。</p>
+<p class="ok">先做顶点抽稀，再看体积。不要靠删地块来压大小，那等于漏报生产面积。</p>
 
-<h3>3. 只是改了后缀</h3>
-<p>把 Excel、TXT、PDF 的后缀改成 <code>.geojson</code>，文件内容并不会变成 GeoJSON。系统按内容解析，不是按后缀。</p>
+<h3>3. 只是改了后缀（第 10 项）</h3>
+<p>原文：<em>Invalid file format (e.g. PDF, txt).</em></p>
+<p>把 Excel、TXT、PDF 的后缀改成 <code>.geojson</code>，文件内容并不会变成 GeoJSON。系统按内容解析，不按后缀判断。判断方法很简单：用记事本打开，第一个字符必须是 <code>{</code>，而不是 <code>%PDF</code> 或者一堆乱码。</p>
 
-<h2>二、属性层面</h2>
+<h2>三、属性层面</h2>
 
-<h3>4. Area 写成了字符串</h3>
-<p>这是最容易被忽略、影响又最直接的一条：</p>
-<pre><code>"Area": "3"   // 字符串 → 系统可能读成 0
-"Area": 3     // 数字 → 正确</code></pre>
-<p>看起来只差一对引号，但在类型上是两回事。面积一旦被读成 0，后续按面积做的校验（比如 4 公顷阈值、Point 是否必须带 Area）全部跟着错。</p>
-<p>顺带一提：<strong>Point 不填 Area 时，官方默认按 4 公顷计</strong>，实际面积会被虚增，所以建议明确填写。</p>
+<h3>4. Area 写成了字符串（第 14 项）</h3>
+<p>这是官方唯一给了具体代码示例的一条，值得逐字读：</p>
+<blockquote>
+<p><code>"Area": "3"</code> instead of <code>"Area": 3</code> will result in area = 0 because the value 3 in quotes is not recognized as a number which is what is expected.</p>
+</blockquote>
+<p>一对引号，结果不是「报错」，而是<strong>静默变成 0</strong>。这个后果比报错更麻烦：</p>
+<ul>
+<li>面积 0 之后，任何基于面积的校验都失去意义——包括「4 公顷以下可以用 Point」这条规则的判断前提。</li>
+<li>如果你填的是 <code>"Area": "23.72"</code>，系统读成 0，而几何本身的真实面积是 23.72 公顷，两者对不上，后续核对会失败。</li>
+<li>文件不会报语法错误，JSON 是合法的，字符串也是合法值。所以本地检查工具如果不专门校验类型，一样看不出来。</li>
+</ul>
+<pre><code>// 错误：数字被引号包成了字符串
+"properties": { "ProductionPlace": "FAZENDA TABOAO I", "Area": "23.72", "ProducerCountry": "BR" }
 
-<h3>5. 属性名拼错或大小写不一致</h3>
-<p>官方字段是固定写法，且区分大小写：</p>
+// 正确：Area 是数字
+"properties": { "ProductionPlace": "FAZENDA TABOAO I", "Area": 23.72, "ProducerCountry": "BR" }</code></pre>
+<p>顺带一个反直觉的规则：<strong>Point 不填 Area 时，官方默认按 4 公顷计</strong>。原文：<em>If it is not provided, then it will be set by default to "4" (four) hectares when processed by the EUDR system.</em> 所以一个实际只有 0.3 公顷的小地块，如果不填 Area，在系统里会变成 4 公顷——面积被虚增了十几倍。</p>
+
+<h3>5. 属性名拼错或大小写不一致（第 9 项）</h3>
+<p>官方字段只有四个，且<strong>大小写敏感</strong>：</p>
 <table>
-<tr><th>字段</th><th>说明</th><th>是否必填</th></tr>
-<tr><td><code>ProductionPlace</code></td><td>地块名称</td><td>必填</td></tr>
-<tr><td><code>ProducerCountry</code></td><td>生产国，ISO 3166-1 alpha-2 两位代码</td><td>必填</td></tr>
+<tr><th>字段</th><th>含义</th><th>必填性</th></tr>
+<tr><td><code>ProductionPlace</code></td><td>生产地块名称</td><td>官方写的是 optional，但官方同时建议提供</td></tr>
+<tr><td><code>ProducerCountry</code></td><td>生产国 ISO2 代码</td><td>Type II 中每条 Feature 必须带</td></tr>
 <tr><td><code>ProducerName</code></td><td>生产者名称</td><td>可选</td></tr>
-<tr><td><code>Area</code></td><td>地块面积（公顷）</td><td>Point 必带</td></tr>
+<tr><td><code>Area</code></td><td>Point 的面积（公顷）</td><td>可选，缺省按 4 公顷</td></tr>
 </table>
-<p><code>productionplace</code>、<code>Productionplace</code> 这类写法都可能识别不到。另外不要把 <code>geometry</code>、<code>type</code>、<code>coordinates</code>、<code>properties</code> 这些保留字段名拿来当业务属性。</p>
+<p><code>productionplace</code>、<code>Productionplace</code>、<code>production_place</code>、<code>ProductionPlaceName</code> 都可能识别不到。官方把这条单独列出来，说明它不是偶发问题。</p>
+<p class="no">也不要把 <code>geometry</code>、<code>type</code>、<code>coordinates</code>、<code>properties</code> 这些 GeoJSON 保留字拿来当业务属性名——官方第 9 项举的例子就是 <code>"geometry"</code>。</p>
 
-<h3>6. 国家代码不是 ISO2</h3>
-<p>要写 <code>CN</code>、<code>BR</code>、<code>DE</code> 这种两位代码，不能写「中国」「China」，也不能用三位代码 <code>CHN</code>。</p>
+<h3>6. 国家代码不是 ISO2（第 12 项）</h3>
+<p>原文只有一句：<em>Invalid producer country ISO2 code.</em></p>
+<p>要写两位的 ISO 3166-1 alpha-2 代码：<code>CN</code>、<code>BR</code>、<code>DE</code>、<code>VN</code>。三种常见错法：</p>
+<ul>
+<li>写国家名：<code>"China"</code>、<code>"中国"</code></li>
+<li>写三位代码：<code>"CHN"</code>（这是 ISO3，不是 ISO2）</li>
+<li>大小写不规范：<code>"cn"</code> 部分系统能容错，但别赌</li>
+</ul>
 
-<h2>三、语法层面</h2>
-<p>少一个逗号、少一个右括号、引号不成对，都会让整个文件解析失败。这类问题在专业编辑器里通常有红色波浪线提示，但用记事本改的时候很容易漏。</p>
-<p>一个快速自查：把 JSON 粘贴到浏览器的开发者工具里跑一次 <code>JSON.parse()</code>，报错就说明语法有问题。</p>
+<h3>7. 你自定义的属性，其实没人看</h3>
+<p>这条不在 16 项错误里，但在 Definitions 一节里，而且很多人不知道：</p>
+<blockquote>
+<p>Any other properties that are syntactically valid but not included in the optional properties list above, will be ignored.</p>
+</blockquote>
+<p>意思是：你加的 <code>PlotID</code>、<code>SupplierCode</code>、<code>HarvestDate</code> 这些字段，只要语法合法，系统不会报错，但也<strong>不会被保存和使用</strong>。所以：</p>
+<ul>
+<li>不要指望通过自定义字段把内部编号传给欧盟系统，传不过去。</li>
+<li>反过来，这也意味着多余字段不是「上传失败」的原因，别在这上面浪费时间排查。</li>
+<li>但如果这些字段里含有商业敏感信息（供应商名、收购价、内部地块编号），提交前应该剥离——这正是很多团队要区分「外发版」和「留痕版」的原因。</li>
+</ul>
 
-<h2>四、提交前逐项打勾</h2>
+<h2>四、Type I 还是 Type II：选错了也会失败</h2>
+<p>官方文档定义了两种文件变体，结构一样，差别在属性：</p>
+<table>
+<tr><th></th><th>Type I</th><th>Type II</th></tr>
+<tr><td>使用场景</td><td>API 导入，或在 UI 里按<strong>生产者层级</strong>导入</td><td>在 UI 里按<strong>商品层级</strong>导入</td></tr>
+<tr><td>组织方式</td><td>单个生产者的地块集合</td><td>多个生产者，按 <code>ProducerName</code> 和 <code>ProducerCountry</code> 分组</td></tr>
+<tr><td>ProducerCountry</td><td>建议提供</td><td><strong>每条 Feature 必须带</strong></td></tr>
+</table>
+<p>最容易踩的坑：把多个生产者的地块合在一个文件里，走的是 Type I 的导入入口，却没有给每条 Feature 填 <code>ProducerCountry</code>。系统无法按生产者分组，导入就会失败，而报错信息通常不会直接告诉你「你该用 Type II」。</p>
+<p class="ok">一个文件里只有一个生产者 → Type I；一个文件里混了多个生产者 → Type II，且每块地都要写清 ProducerCountry。</p>
+
+<h2>五、语法层面（第 8 项）</h2>
+<p>原文：<em>File syntax errors (e.g. missing ")" or "}").</em></p>
+<p>少一个逗号、少一个右括号、引号不成对、最后多了一个逗号（JSON 不允许尾逗号），都会让整个文件解析失败。这类问题在专业编辑器里有红色波浪线，用记事本改的时候很容易漏。</p>
+<p>最快的自查：把文件内容粘到浏览器开发者工具的 Console 里跑一次 <code>JSON.parse(文本)</code>，抛错就说明语法有问题。或者直接拖进浏览器的 JSON 查看器。</p>
+
+<h2>六、提交前的 12 项打勾</h2>
 <ul>
 <li class="ok">文件没有密码保护、不是压缩包改后缀</li>
-<li class="ok">单份 DDS 内 GeoJSON 总量 &lt; 25 MB</li>
-<li class="ok"><code>Area</code> 是数字不是字符串</li>
-<li class="ok">属性名拼写与大小写和官方一致</li>
-<li class="ok"><code>ProducerCountry</code> 是两位 ISO2 代码</li>
-<li class="ok">JSON 语法能被正常解析</li>
-<li class="ok">几何类型只有 Point / Polygon</li>
+<li class="ok">文件第一个字符是 <code>{</code>，不是 <code>%PDF</code></li>
+<li class="ok">本次 DDS 内所有 GeoJSON 总量 &lt; 25 MB</li>
+<li class="ok">直线段上的冗余顶点已抽稀</li>
+<li class="ok">4 公顷以下地块用 Point 并填了 Area</li>
+<li class="ok"><code>Area</code> 是数字，不是字符串</li>
+<li class="ok">四个官方字段拼写与大小写完全一致</li>
+<li class="ok"><code>ProducerCountry</code> 是两位 ISO2 大写代码</li>
+<li class="ok">多生产者文件走 Type II，每条 Feature 都带 ProducerCountry</li>
+<li class="ok">JSON 语法能被 <code>JSON.parse</code> 正常解析</li>
+<li class="ok">几何类型只有 Point / Polygon（或 MultiPoint / MultiPolygon）</li>
+<li class="ok">敏感的自定义属性已剥离</li>
 </ul>
 
 <div class="box">
 <p><b>本工具怎么处理</b></p>
-<p>这六类问题都在体检范围内：属性拼写、大小写、数据类型（Area 字符串）、ISO2 国家代码、文件体积、JSON 语法，都会按红 / 黄 / 蓝分级列出来，并定位到具体要素。导出前还会提示外发版与留痕版的区别：外发版剥离非官方字段，避免多余属性引起歧义。</p>
+<p>这 12 项里的大部分都在体检范围内：属性拼写与大小写、数据类型（Area 字符串会被判红）、ISO2 国家代码、文件体积、JSON 语法、几何类型，都会按红 / 黄 / 蓝分级列出来并定位到具体要素。导出时区分外发版与留痕版：外发版剥离非官方的自定义字段，留痕版保留全部字段与原始精度。</p>
 </div>
 
 <div class="cta-box">
@@ -124,9 +195,11 @@
 <div class="source">
 <b>资料来源</b>
 <ol>
-<li>欧盟委员会 EUDR 信息系统《GeoJSON File Description》常见错误第 14 项「数据类型：Area 写成字符串会被读成 0」、第 16 项「文件超过 25 MB」、第 8—10、12 项「属性名称与文件语法」。<a href="https://acceptance.eudr.webcloud.ec.europa.eu/tracesnt/help/eudr-documentation/operator/geojson-description.html" target="_blank" rel="noopener">原文档</a></li>
-<li>同一文档给出的体积优化建议：减少直线段冗余顶点、4 公顷以下地块改用单点表示。</li>
-<li>作者系列文章《GeoJSON 能打开 ≠ EUDR 能用》《EUDR 最后的坑：文件加密与 25MB》。</li>
+<li>European Commission, EUDR Information System, <em>EUDR GeoJSON File Description</em>, Updated 17 August 2026，Common GeoJSON file errors 第 8—16 项。<a href="https://acceptance.eudr.webcloud.ec.europa.eu/tracesnt/help/eudr-documentation/operator/geojson-description.html" target="_blank" rel="noopener">原文档</a></li>
+<li>同上，Definitions 一节：可选属性清单、"Any other properties ... will be ignored"、Area 缺省为 4 公顷。</li>
+<li>同上，File Variants Description：Type I 与 Type II 的区别，Type II 要求每条 Feature 带 ProducerCountry。</li>
+<li>同上，第 16 项给出的两条体积优化建议：抽稀直线段顶点、4 公顷以下改用单点。</li>
+<li>GeoJSON 格式标准 <a href="https://datatracker.ietf.org/doc/html/rfc7946" target="_blank" rel="noopener">RFC 7946</a>。</li>
 </ol>
 </div>
 
@@ -136,6 +209,7 @@
 <li><a href="../coordinate-precision/">6 位小数截断后地块被「挤」变形</a></li>
 <li><a href="../boundary-errors/">地块被退？先查这 4 种边界错误</a></li>
 <li><a href="../coordinate-systems/">WGS84 / GCJ-02 / BD-09 怎么转</a></li>
+<li><a href="../china-law/">文件做对了，不代表能直接发出去</a></li>
 </ul>
 </div>
 </article>

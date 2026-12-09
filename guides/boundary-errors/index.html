@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>EUDR 地块四种边界错误排查</title>
-<meta name="description" content="被拒收多不是坐标写错，而是环的拓扑问题：自相交、边界重叠、带洞、首尾未闭合。四种错误的判断方法与修复方式。">
+<title>EUDR 地块边界错误排查：自相交、重叠、带洞、未闭合</title>
+<meta name="description" content="坐标数字全对还是被拒？问题在环的拓扑。按欧盟 EUDR 官方 GeoJSON 文件说明常见错误第 1—5、15 项，逐条讲自相交、边界重叠、多边形带洞、首尾未闭合、非法几何类型的判断与修复，含官方给出的带洞多边形处理办法。">
 <meta name="robots" content="index,follow">
 <link rel="canonical" href="https://eudr-geojson-studio.pages.dev/guides/boundary-errors/">
 <link rel="icon" type="image/png" href="../../icon.png">
-<meta property="og:title" content="EUDR 地块四种边界错误排查">
-<meta property="og:description" content="自相交、边界重叠、带洞、未闭合——四种环的拓扑错误，各自怎么判断、怎么改。">
+<meta property="og:title" content="EUDR 地块边界错误排查：自相交、重叠、带洞、未闭合">
+<meta property="og:description" content="四种环的拓扑错误，各自怎么判断、怎么改，附官方原文与带洞多边形的官方处理办法。">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://eudr-geojson-studio.pages.dev/guides/boundary-errors/">
 <link rel="stylesheet" href="../guides.css">
@@ -18,9 +18,9 @@
   "@context": "https://schema.org",
   "@type": "Article",
   "headline": "EUDR 地块被退？先查这 4 种边界错误",
-  "description": "自相交、边界重叠、带洞、未闭合——EUDR 地块 GeoJSON 最常见的四种环拓扑错误。",
+  "description": "自相交、边界重叠、带洞、未闭合——EUDR 地块 GeoJSON 最常见的四种环拓扑错误，按官方常见错误第 1—5、15 项逐条排查。",
   "datePublished": "2026-11-30",
-  "dateModified": "2026-11-30",
+  "dateModified": "2026-12-09",
   "inLanguage": "zh-CN",
   "author": { "@type": "Organization", "name": "EUDR GeoJSON Studio" },
   "publisher": { "@type": "Organization", "name": "EUDR GeoJSON Studio" },
@@ -50,57 +50,108 @@
 
 <article>
 <h1>地块被退，先查这 4 种边界错误</h1>
-<p class="meta">更新于 2026-11-30 · 约 7 分钟 · 关键词：自相交 / 重叠 / 带洞 / 未闭合</p>
+<p class="meta">更新于 2026-12-09 · 约 12 分钟 · 关键词：自相交 / 重叠 / 带洞 / 未闭合</p>
 
 <p class="lead">坐标数字全对，文件也能打开，上传后还是被拒——问题多半出在<strong>环（ring）的拓扑</strong>上。一个合格的地块多边形，不是「画得像」，而是「环上每个顶点按顺序连起来，不交叉、不重叠、首尾闭合、中间没有洞」。</p>
 
-<p>以下四种，覆盖了官方常见错误清单里与边界相关的绝大部分情况。</p>
+<p>这不是经验之谈。欧盟委员会《EUDR GeoJSON File Description》在 Definitions 一节里就把规则写死了：</p>
+<blockquote>
+<p>Please note that the first and last point's coordinates of polygons are the same (they coincide geographically to close the shape).</p>
+<p><strong>Important note:</strong> Polygons with holes (i.e., doughnut shapes) and shapes with crossing lines (like a figure eight for example) are not supported and will not be processed.</p>
+</blockquote>
+<p>文末的 16 项 common errors 里，第 1 到第 6 项和第 15 项全部与边界有关。下面按顺序拆。</p>
 
 <h2>一、坐标线交叉（自相交）</h2>
-<p><strong>现象</strong>：把顶点按顺序连线时，两条边互相穿过，形成「8」字形或蝴蝶结。地图上看可能只是个奇怪的形状，但几何上是无效的。</p>
-<p><strong>成因</strong>：手工描边时顺序错乱、顶点顺序被排序过、多个地块拼接时坐标混在一起。</p>
-<p><strong>怎么查</strong>：在编辑器里按顺序逐个点看顶点；或用工具的比例尺把地块放大，交叉处在影像上通常能看出「一块地被切成了两半」。</p>
-<p><strong>怎么改</strong>：重排顶点顺序，确保沿边界顺时针或逆时针走一圈，中途不换方向。不要用「交换两个坐标」的方式硬修。</p>
+<p><strong>官方表述</strong>：第 1 项 <em>Coordinate lines crossing (i.e. figure eight shapes or intersecting polygon lines)</em>。</p>
+<p><strong>现象</strong>：把顶点按顺序连线时两条边互相穿过，形成「8」字形或蝴蝶结。地图上看起来只是一个形状有点怪的图斑，但几何上是无效的——「有面积的区域」这个前提已经不成立了。</p>
+<p><strong>成因</strong>：</p>
+<ul>
+<li>手工描边时顶点顺序错乱，走一圈中途换了方向</li>
+<li>顶点被 Excel 排序过（按经度或纬度排一遍，顺序就全乱了）</li>
+<li>多个相邻地块的顶点拼在一个环里</li>
+<li>从 CAD 或航测软件导出时，节点未按拓扑顺序排列</li>
+</ul>
+<p><strong>怎么查</strong>：在编辑器里按顺序逐个看顶点；或把交叉处放到最大比例尺，在影像上通常能看出「一块地被切成了两半」。程序化的判断是：环上任意两条不相邻的边是否相交。</p>
+<p><strong>怎么改</strong>：重排顶点顺序，沿边界顺时针或逆时针走完整一圈，中途不换方向。<strong>不要用「交换两个坐标」的方式硬修</strong>——那通常会把一个自相交变成两个。</p>
 
-<h2>二、边界重叠</h2>
-<p><strong>现象</strong>：相邻顶点重复，或两段边完全贴合在一起（同一段线走两遍）。常出现在自动生成的火星坐标批量处理之后。</p>
-<p><strong>为什么会被拒</strong>：重复顶点会让环的有效顶点数变少，极端情况下少于 3 个不同顶点，面积算出来是 0。</p>
-<p><strong>怎么改</strong>：删除重复顶点，保留一个；对贴合边，重新组织几何，让每个地块只表达自己的范围。</p>
+<h2>二、边界重叠与内凹</h2>
+<p><strong>官方表述</strong>：第 2 项 <em>Overlapping sides: Internal overlap or holes where part of the polygon folds inward, creating a concave shape within the boundary are not accepted by the system</em>。</p>
+<p><strong>现象</strong>：两种形态。一是相邻顶点重复、两段边完全贴合（同一段线走了两遍）；二是边界向内折进去，形成一块「被包围但又不算洞」的凹陷区域，官方把它和内部重叠归为同一类。</p>
+<p><strong>为什么会被拒</strong>：重复顶点会让环的有效顶点数变少，极端情况下不同顶点少于 3 个，面积算出来是 0；内凹折叠则会让系统无法判断某块区域到底在界内还是界外。</p>
+<p><strong>怎么改</strong>：</p>
+<ul>
+<li>重复顶点：删除多余的那个，只保留一个</li>
+<li>贴合的边：重新组织几何，让每个地块只表达自己的范围</li>
+<li>内凹：把折叠进去的部分拉直成一条边，或者把这个地块拆成两块各自合规的多边形</li>
+</ul>
+<p class="no">不要用「简化（simplify）」算法一把梭。抽稀很可能在凹角处制造新的自相交，改完必须重新检查一遍。</p>
 
 <h2>三、多边形带洞</h2>
-<p><strong>现象</strong>：坐标数组里出现了第二个环（内环），地块中间被「挖空」——比如把地块里的道路、水塘单独挖掉。</p>
-<p><strong>规则</strong>：EUDR 信息系统<strong>不接受带洞多边形</strong>，会直接报错，而不是像早期版本那样忽略内环。这一条在官方 16 项常见错误里被反复提到。</p>
-<p><strong>怎么改</strong>：按真实地块情况拆分——把洞所在的区域单独作为一个地块申报，或用外边界把整个范围包住，不要用内环挖空。注意：拆分不能改变真实地块范围，别为了过审把形状改掉。</p>
-<pre><code>// 错误：两个环 = 带洞
-"coordinates": [[外环...], [内环...]]
+<p><strong>官方表述</strong>：第 3 项和第 15 项重复强调同一件事，可见踩坑的人不少：</p>
+<blockquote>
+<p>3. Coordinate shapes with holes (i.e. doughnut shapes)</p>
+<p>15. Polygons with holes inside: The system does not take into accept polygons containing holes. The user will be shown an error message in this case.</p>
+</blockquote>
+<p><strong>现象</strong>：coordinates 数组里出现了第二个环（内环），地块中间被「挖空」——比如把地块里的道路、水塘、建筑单独挖掉。</p>
+<p><strong>规则</strong>：EUDR 信息系统<strong>不接受任何带洞多边形</strong>，直接报错。注意官方原文的措辞是「not take into accept」，这是硬性拒绝，不是提示。</p>
+<p><strong>怎么改</strong>——这里有个关键点，官方明确给了办法：</p>
+<blockquote>
+<p>If a doughnut shape is needed, it can be defined by combining two half-doughnut shaped polygons.</p>
+</blockquote>
+<p>也就是把一个「甜甜圈」切成两个「半月形」多边形，各自都是合法的单环，合起来覆盖的仍是同一个环形区域。这是官方推荐做法，比自行拆成几个不规则块更稳妥。</p>
+<pre><code>// 错误：两个环，第二个被当成内环 = 带洞
+"coordinates": [
+  [ [外环...] ],
+  [ [内环...] ]     // ← 系统直接拒绝
+]
 
-// 正确：只有一个外环
-"coordinates": [[外环...]]</code></pre>
+// 正确：拆成两个半月形，每个只有一个外环
+{ "type": "Feature", "properties": { ... }, "geometry": {
+    "type": "Polygon", "coordinates": [ [ 左半月环... ] ] } },
+{ "type": "Feature", "properties": { ... }, "geometry": {
+    "type": "Polygon", "coordinates": [ [ 右半月环... ] ] } }</code></pre>
+<p>另一种做法是把洞所在的区域单独作为一个地块申报。哪种合适取决于业务：洞是道路、水系这类「本来就不属于生产面积」的地物时，切成半月形通常更接近真实；洞是另一家的地块时，单独申报更清晰。</p>
+<p class="no">无论哪种改法，都不能改变真实地块范围。为了过审把形状改小，DDS 里的面积就和实际情况对不上了。</p>
 
 <h2>四、多边形未闭合</h2>
+<p><strong>官方表述</strong>：第 4 项 <em>"Open" polygons. All polygons must represent closed shapes (i.e. the 1st coordinate pair same as the last)</em>。</p>
 <p><strong>现象</strong>：最后一个坐标和第一个坐标不一样。人眼看着是个闭合的框，程序读到的是一个开口的折线。</p>
-<p><strong>规则</strong>：环的首尾必须完全相同（连数字都要一致，包括小数位）。</p>
-<p><strong>怎么改</strong>：把第一个坐标原样复制到数组末尾。注意复制<em>截断到 6 位之后</em>的值，否则首尾又会对不上。</p>
+<p><strong>规则</strong>：环的首尾必须完全相同，<strong>连数字都要逐位一致</strong>。不是「差不多在同一个位置」，是字面相等。</p>
+<p><strong>怎么改</strong>：把第一个坐标原样复制到数组末尾。要点是复制<em>截断到 6 位之后</em>的值——如果你复制的是原始的 8 位小数、而系统把整个文件截到 6 位，首尾又会对不上。这一点和精度问题会互相叠加，见<a href="../coordinate-precision/">坐标精度那篇</a>。</p>
+<p>另外官方对 Polygon 有个数量下限：<em>Polygon geometry types consist of at least four pairs of coordinates</em>。因为首尾重合占掉一个位置，实际至少要 3 个不同的顶点才构成一个面。三角形是理论上的最小地块。</p>
 
 <h2>五、顺带两个几何层面的坑</h2>
-<h3>1. 用线当地块</h3>
-<p>EUDR 只接受 <strong>Point</strong> 和 <strong>Polygon</strong>。田埂、道路画成 <code>LineString</code> 交上去，等于没有表达地块范围——线没有面积，不能作为地块几何。</p>
+<h3>1. 拿线当地块（第 5 项）</h3>
+<p>官方原文：<em>Please note that geometry types of "LineString" and "MultiLineString" do not represent valid geocoordinate shapes for declaring production places and will not be accepted/processed.</em></p>
+<p>田埂、道路、河道画成 <code>LineString</code> 交上去没有意义——线没有面积，不能作为地块几何。可接受的只有 Point、MultiPoint、Polygon、MultiPolygon 和 GeometryCollection。</p>
 
-<h3>2. 退化成一条线</h3>
-<p>顶点数量够了，但全部排在一条直线上，面积算出来是 0。这种情况最容易被忽略：报错信息说的是几何无效，而不是「点太少」。判断方法很直接——看面积是否为 0。</p>
+<h3>2. 退化成一条直线（第 6 项）</h3>
+<p>官方原文：<em>Coordinates representing straight lines.</em></p>
+<p>顶点数量够了、环也闭合了，但所有点排在同一条直线上，围出来的面积是 0。这种最容易被误判成「点太少」，实际是「点共线」。判断方法很直接：算一下面积，为 0 就是退化了。</p>
+
+<h3>3. 截断制造出来的重复坐标（第 7 项）</h3>
+<p>严格说不算边界错误，但它会伪装成边界错误——两个不同顶点截断后变成同一个点，环上就有了重复顶点。官方给的例子：</p>
+<blockquote>
+<p>-5.8227391234, 144.2567071234 → -5.822739, 144.256707<br>
+-5.8227394567, 144.2567074567 → -5.822739, 144.256707</p>
+</blockquote>
+<p>原始数据里这两点相距几厘米，截断后就完全重合了。</p>
 
 <h2>六、建议的修复顺序</h2>
+<p>顺序很关键，顺序错了会反复返工：</p>
 <ol>
-<li>先统一坐标精度（截到 6 位），否则闭合与重复顶点会反复出问题。</li>
-<li>检查几何类型是否为 Point / Polygon。</li>
-<li>检查每个环是否闭合、是否有重复顶点。</li>
-<li>检查是否自相交、是否有内环。</li>
-<li>最后核对面积与 <code>Area</code> 属性是否匹配。</li>
+<li><strong>先统一坐标精度</strong>（截到 6 位）。否则闭合检查和重复顶点检查会一直被干扰。</li>
+<li><strong>检查几何类型</strong>是否为 Point / Polygon（或对应的 Multi 类型）。</li>
+<li><strong>检查每个环是否闭合</strong>、首尾是否逐位一致。</li>
+<li><strong>检查重复顶点</strong>，删掉多余的。</li>
+<li><strong>检查自相交与内凹</strong>，重排顶点顺序或拆分。</li>
+<li><strong>检查是否带内环</strong>，按半月形方案拆分。</li>
+<li><strong>最后核对面积</strong>与 <code>Area</code> 属性是否匹配。</li>
 </ol>
 
 <div class="box">
 <p><b>本工具怎么处理</b></p>
-<p>体检报告会把这些错误定位到具体要素和坐标，按红 / 黄 / 蓝分级：红色必须改（带洞、自相交、未闭合），黄色建议改（重复顶点、面积偏差），蓝色是提示。改完源码，地图和报告实时刷新。</p>
+<p>体检报告会把这些错误定位到具体要素和坐标，按红 / 黄 / 蓝分级：红色必须改（带洞、自相交、未闭合），黄色建议改（重复顶点、面积偏差），蓝色是提示。所有判断都在截断到 6 位之后进行，和官方系统的处理顺序一致。改完源码，地图和报告实时刷新。</p>
 </div>
 
 <div class="cta-box">
@@ -112,9 +163,10 @@
 <div class="source">
 <b>资料来源</b>
 <ol>
-<li>欧盟委员会 EUDR 信息系统《GeoJSON File Description》常见错误第 15 项「多边形内部带洞」，第 5、6 项「几何类型与退化几何」。<a href="https://acceptance.eudr.webcloud.ec.europa.eu/tracesnt/help/eudr-documentation/operator/geojson-description.html" target="_blank" rel="noopener">原文档</a></li>
-<li>GeoJSON 规范 <a href="https://datatracker.ietf.org/doc/html/rfc7946" target="_blank" rel="noopener">RFC 7946</a>：LinearRing 必须闭合，且至少四个坐标。</li>
-<li>作者系列文章《EUDR 地块不能随便画：3 种几何不能用》。</li>
+<li>European Commission, EUDR Information System, <em>EUDR GeoJSON File Description</em>, Updated 17 August 2026，Definitions 一节：多边形首尾重合、带洞与交叉不支持、Polygon 至少四对坐标、LineString 与 MultiLineString 不被接受。<a href="https://acceptance.eudr.webcloud.ec.europa.eu/tracesnt/help/eudr-documentation/operator/geojson-description.html" target="_blank" rel="noopener">原文档</a></li>
+<li>同上，Common GeoJSON file errors 第 1—7 项与第 15 项。</li>
+<li>同上，第 3 项 workaround：带洞多边形可用两个半月形多边形组合表达。</li>
+<li>GeoJSON 规范 <a href="https://datatracker.ietf.org/doc/html/rfc7946" target="_blank" rel="noopener">RFC 7946</a>：LinearRing 必须首尾重合，且至少四个坐标。</li>
 </ol>
 </div>
 
@@ -124,6 +176,7 @@
 <li><a href="../coordinate-precision/">6 位小数截断后地块被「挤」变形</a></li>
 <li><a href="../coordinate-systems/">WGS84 / GCJ-02 / BD-09 怎么转</a></li>
 <li><a href="../upload-failures/">上传失败的 5 个非几何原因</a></li>
+<li><a href="../geojson-basics/">GeoJSON 结构、点与面怎么选</a></li>
 </ul>
 </div>
 </article>

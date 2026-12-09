@@ -37,6 +37,10 @@ pre code{background:none;border:0;color:inherit;padding:0;font-size:13.5px}
 .box b{color:var(--ink)}
 .ok::before{content:"✓";color:var(--green);font-weight:700;margin-right:8px}
 .no::before{content:"✕";color:var(--red);font-weight:700;margin-right:8px}
+blockquote{margin:16px 0 0;padding:14px 18px;border-left:3px solid #bcd7c8;border-radius:0 8px 8px 0;background:#fbfdfc;font-size:14px;color:var(--sub);line-height:1.7}
+blockquote p{margin-top:8px}
+blockquote p:first-child{margin-top:0}
+blockquote code{font-size:12.5px}
 table{width:100%;border-collapse:collapse;margin-top:18px;font-size:14px}
 th,td{border:1px solid var(--line);padding:11px 13px;text-align:left;vertical-align:top}
 th{background:var(--mint);font-weight:600}

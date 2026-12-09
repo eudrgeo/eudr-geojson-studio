@@ -3,13 +3,13 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>EUDR 坐标 6 位小数截断的排查方法</title>
-<meta name="description" content="坐标超过 6 位会被截断，截断可能让两个顶点重合、地块变形。本文说明截断规则、经纬度顺序与坐标范围的检查方法。">
+<title>EUDR 坐标 6 位小数：截断规则、经纬度顺序与范围检查</title>
+<meta name="description" content="EUDR 系统在存储前会把坐标截断到 6 位小数，截断可能让两个顶点重合成一个。本文给出官方的截断说明、6 位小数的真实地面精度、经纬度顺序与 ±90/±180 范围规则，以及 Point 面积必须 ≥0.0001 公顷且非牛类不得超过 4 公顷的校验规则。">
 <meta name="robots" content="index,follow">
 <link rel="canonical" href="https://eudr-geojson-studio.pages.dev/guides/coordinate-precision/">
 <link rel="icon" type="image/png" href="../../icon.png">
-<meta property="og:title" content="EUDR 坐标 6 位小数截断的排查方法">
-<meta property="og:description" content="截断制造重复顶点，是 EUDR GeoJSON 被拒收的常见原因。">
+<meta property="og:title" content="EUDR 坐标 6 位小数：截断规则、经纬度顺序与范围检查">
+<meta property="og:description" content="截断制造重复顶点，是 EUDR GeoJSON 被拒收的常见原因。附 6 位小数的真实精度换算。">
 <meta property="og:type" content="article">
 <meta property="og:url" content="https://eudr-geojson-studio.pages.dev/guides/coordinate-precision/">
 <link rel="stylesheet" href="../guides.css">
@@ -18,9 +18,9 @@
   "@context": "https://schema.org",
   "@type": "Article",
   "headline": "EUDR 坐标只有 6 位小数？截断后地块被「挤」变形的排查方法",
-  "description": "EUDR 要求坐标至少 6 位小数，但超过 6 位会被官方系统截断，截断可能让两个顶点重合，导致地块变形。",
+  "description": "EUDR 系统在存储前将坐标截断到 6 位小数，截断可能让两个顶点重合，导致地块变形。附官方截断说明、地面精度换算与坐标范围规则。",
   "datePublished": "2026-11-30",
-  "dateModified": "2026-11-30",
+  "dateModified": "2026-12-09",
   "inLanguage": "zh-CN",
   "author": { "@type": "Organization", "name": "EUDR GeoJSON Studio" },
   "publisher": { "@type": "Organization", "name": "EUDR GeoJSON Studio" },
@@ -50,62 +50,109 @@
 
 <article>
 <h1>坐标只有 6 位小数，地块为什么被「挤」变形了</h1>
-<p class="meta">更新于 2026-11-30 · 约 6 分钟 · 关键词：坐标精度 / 6 位小数 / 重复顶点</p>
+<p class="meta">更新于 2026-12-09 · 约 12 分钟 · 关键词：坐标精度 / 6 位小数 / 重复顶点 / 坐标范围</p>
 
-<p class="lead">EUDR 要求地块坐标至少保留 6 位小数，但很多人不知道后半句：<strong>超过 6 位会被官方系统截断</strong>。截断本身不报错，麻烦在于它可能把两个本来不同的顶点，压成同一个点。</p>
+<p class="lead">EUDR 要求地块坐标以 WGS84 十进制度表示，而官方系统在<strong>存储前会把坐标截断到 6 位小数</strong>。这件事本身不报错，麻烦在于它可能把两个本来不同的顶点，压成同一个点。</p>
 
-<h2>一、截断是怎么制造重复顶点的</h2>
+<p>官方文档里这句话值得逐字读：</p>
+<blockquote>
+<p>The information system will truncate coordinate points to 6 decimal places before storing. It is superfluous/wasteful to send a higher resolution, and may, in extreme cases, even result in invalid geometries where the original is valid.</p>
+</blockquote>
+<p>三句话，三个结论：会截断、多给精度是浪费、极端情况下会把<strong>原本有效的几何变成无效几何</strong>。最后半句是重点——不是「精度低导致不准」，而是「精度高导致被拒」。</p>
+
+<h2>一、6 位小数到底有多精细</h2>
+<p>先把量级说清楚，后面很多判断都靠它：</p>
+<table>
+<tr><th>小数位</th><th>纬度方向约</th><th>说明</th></tr>
+<tr><td>4 位</td><td>约 11 米</td><td>地块会把相邻的两个点抹平</td></tr>
+<tr><td>5 位</td><td>约 1.1 米</td><td>小地块的拐角开始失真</td></tr>
+<tr><td>6 位</td><td>约 11 厘米</td><td>官方存储精度</td></tr>
+<tr><td>8 位</td><td>约 1 毫米</td><td>远超需求，全部会被截掉</td></tr>
+</table>
+<p>算法：纬度方向 1 度约 111.3 公里，除以 10<sup>6</sup> 得 0.111 米。经度方向要乘纬度的余弦，在北纬 30 度附近约 9.6 厘米。</p>
+<p>所以 6 位小数对应的是十来厘米——对地块申报完全够用。这也是官方说「多余的精度是浪费」的原因。</p>
+
+<h2>二、截断是怎么制造重复顶点的</h2>
 <p>看两组看起来差很多的坐标：</p>
 <table>
-<tr><th>原始坐标（7 位小数）</th><th>截断到 6 位后</th></tr>
-<tr><td><code>120.1234561, 30.1234561</code></td><td><code>120.123456, 30.123456</code></td></tr>
-<tr><td><code>120.1234564, 30.1234564</code></td><td><code>120.123456, 30.123456</code></td></tr>
+<tr><th>原始坐标（8 位小数）</th><th>截断到 6 位后</th></tr>
+<tr><td><code>120.12345678, 30.12345678</code></td><td><code>120.123456, 30.123456</code></td></tr>
+<tr><td><code>120.12345694, 30.12345631</code></td><td><code>120.123456, 30.123456</code></td></tr>
 </table>
-<p>两个顶点在原始数据里相距约 3 厘米，肉眼、甚至放大后的地图上都看不出来；但截断之后，它们的值完全相同，于是这个环上出现了<strong>重复顶点</strong>。重复顶点会让几何退化，轻则被提示，重则直接判为无效几何或自相交。</p>
-<p>还有一种更隐蔽的变形：如果截断发生在同一条边界线上，原本平滑的几十个顶点会被压成几个重合点，地块形状直接「塌」下去——面积变了，形状也变了，但文件本身不报语法错误。</p>
+<p>两个顶点在原始数据里相距一两厘米，肉眼看不出、地图放到最大也看不出；截断之后它们的值完全相同，环上就出现了<strong>重复顶点</strong>。</p>
+<p>官方在常见错误第 7 项里直接给了这对例子：</p>
+<blockquote>
+<p>-5.8227391234, 144.2567071234 → -5.822739, 144.256707<br>
+-5.8227394567, 144.2567074567 → -5.822739, 144.256707</p>
+</blockquote>
+<p>注意官方说的是 <strong>Duplicate coordinates due to 6 decimals rounding</strong>——用的是 rounding（舍入），不是直接砍掉尾巴。这意味着你不能自己用「截字符串」的方式预演，得按数值舍入来模拟。</p>
+<p>还有一种更隐蔽的变形：截断发生在一条较短的边界上时，原本三四个顶点会被压成一两个，地块形状直接「塌」掉一角。面积变了、形状变了，但文件语法完全合法，本地打开也不报错。</p>
 
 <div class="box bad">
 <p><b>典型症状</b></p>
-<p>文件能打开、地图能显示，上传后报重复坐标、几何无效、自相交；或者面积与你填写的 <code>Area</code> 对不上。</p>
+<p>文件能打开、地图能显示，上传后报重复坐标、几何无效、自相交；或者系统算出的面积与你填写的 <code>Area</code> 差得离谱。</p>
 </div>
 
-<h2>二、规则到底是什么</h2>
+<h2>三、规则到底是什么，别被「至少 6 位」误导</h2>
+<p>网上流传的说法是「EUDR 要求至少 6 位小数」，这个表述容易让人以为「多写几位更保险」。实际规则更准确的样子是：</p>
 <ul>
-<li>官方要求<strong>至少 6 位小数</strong>。位数不足时系统会自动补零，所以「少写几位」通常不致命。</li>
-<li>超过 6 位<strong>会被截断</strong>，且不保证四舍五入。真正参与校验的是截断后的坐标。</li>
-<li>所以「多给几位更保险」是错的——多余位数不但没用，还会带来截断风险。</li>
+<li>系统存储前会把坐标<strong>截断到 6 位</strong>（<em>Geolocation invalid coordinates</em> 这条校验规则原文：<em>if there are more than 6 decimals for the coordinates, the system truncate the value to 6 decimals</em>）。</li>
+<li>官方文档只说明了「超过 6 位会截断」，<strong>并没有承诺会对位数不足的数据补位</strong>。所以别赌系统帮你补零，自己输出 6 位最稳。</li>
+<li>真正参与几何校验的，是<strong>截断之后</strong>的坐标。你在本地看到的形状，和系统看到的形状，可能不是同一个。</li>
 </ul>
+<p class="ok">结论：精度不是越高越好。导出时就固定 6 位，不多不少。</p>
 
-<h2>三、另外两个必查项：顺序与范围</h2>
-<p>坐标问题里，排在小数位之后的两大高频错误，都会伪装成「位置偏移」。</p>
+<h2>四、Attribute 层面的两条硬规则：Point 的面积</h2>
+<p>坐标对了，面积也可能被判错。官方《API and UI Validation Rules》里有一条 <em>Geolocation area for point</em>，写得非常具体：</p>
+<blockquote>
+<p>In case a point is provided for a geolocation, the area is mandatory. If the user provided no data, the value 4 (ha) is introduced by default for the area. If the commodity is not cattle and the user provided a value higher than 4ha then the system will raise an error. When provided, the area must also be higher or equal to 0.0001ha.</p>
+</blockquote>
+<p>拆开看是四件事：</p>
+<ol>
+<li>用 Point 表示地块时，<strong>面积字段是必填的</strong>（虽然文件描述文档里写的是 optional，校验规则里对 Point 是 mandatory）。</li>
+<li>不填的话，系统默认按 <strong>4 公顷</strong>处理。</li>
+<li><strong>非牛类商品，面积超过 4 公顷会直接报错</strong>。也就是说：大于 4 公顷的地块不能用 Point 表示，必须画成 Polygon。</li>
+<li>面积下限是 <strong>0.0001 公顷</strong>（1 平方米）。填 0 或者负数都不行。</li>
+</ol>
+<p>第 3 条是最容易被忽略的：很多人图省事，把一个大果园用一个中心点加面积交上去，结果系统直接拒。规矩是「小地块才能用点」。</p>
+
+<h2>五、另外两个必查项：顺序与范围</h2>
 
 <h3>1. 经纬度顺序</h3>
-<p>GeoJSON 的顺序是 <strong>[经度, 纬度]</strong>，不是「纬度在前」。写成 <code>[30.123456, 120.123456]</code> 时，点会跑到几千公里之外的非洲西海岸附近——很多人的第一反应是「坐标偏了」，其实是顺序错了。</p>
+<p>官方 Definitions 一节的原文：</p>
+<blockquote>
+<p>The order of elements must follow longitude, latitude for coordinates in the EPSG:4326 geographic coordinate reference system.</p>
+</blockquote>
+<p>是 <strong>[经度, 纬度]</strong>，不是「纬度在前」。写成 <code>[30.123456, 120.123456]</code> 时，点会跑到非洲西海岸附近——很多人的第一反应是「坐标偏了」，其实是顺序反了。</p>
 <pre><code>"coordinates": [[
   [120.123456, 30.123456],   // 正确：经度在前
   [120.124456, 30.123456],
   [120.124456, 30.124456],
-  [120.123456, 30.123456]    // 首尾必须一致
+  [120.123456, 30.123456]    // 首尾必须逐位一致
 ]]</code></pre>
+<p>国内数据源尤其容易出这个问题：不少 Excel 模板、测亩仪导出、地图 App 分享的坐标都是「纬度在前」，或者干脆标注成「北纬 30°07′」，需要先转成十进制度再换顺序。</p>
 
 <h3>2. 数值范围</h3>
+<p>官方常见错误第 11 项：<em>Invalid coordinate range (outside the value ranges 90/-90 or 180/-180)</em>。</p>
 <ul>
 <li>经度：<strong>-180 至 180</strong></li>
 <li>纬度：<strong>-90 至 90</strong></li>
 </ul>
-<p>出现经度 230、纬度 120 这类值，几乎一定是顺序写反或者数据源本身有误。范围检查是最便宜的一道防线，一眼就能筛出大部分脏数据。</p>
+<p>出现经度 230、纬度 120 这类值，几乎一定是顺序写反、或者把「度分秒」当成了十进制度。范围检查是最便宜的一道防线，一眼就能筛出大部分脏数据。</p>
+<p>另一个高频来源是坐标系：GCJ-02（高德、腾讯）和 BD-09（百度）的数值看起来也在合法范围内，但位置会偏几百米。范围检查抓不到这种错，得看<a href="../coordinate-systems/">坐标系那一篇</a>。</p>
 
-<h2>四、导出前的自查步骤</h2>
+<h2>六、导出前的自查步骤</h2>
 <ol>
 <li><strong>不要盲目增加小数位</strong>。超过 6 位没有收益，只有截断风险。</li>
-<li><strong>按截断后的坐标做一次模拟检查</strong>：把所有坐标先截到 6 位，再看同一条环上有没有相邻顶点完全相同。</li>
-<li><strong>检查经纬度顺序与数值范围</strong>：经度是否都在 ±180 内、纬度是否都在 ±90 内。</li>
+<li><strong>按截断后的坐标做一次模拟检查</strong>：先按 6 位舍入，再看同一条环上有没有相邻顶点完全相同、有没有顶点被压成三个以下。</li>
+<li><strong>检查经纬度顺序</strong>：经度是否都在 ±180 内、纬度是否都在 ±90 内。这一条能抓出顺序写反。</li>
+<li><strong>检查 Point 的面积</strong>：是否填了、是否 ≥0.0001 公顷、非牛类是否 ≤4 公顷。</li>
 <li><strong>核对面积</strong>：截断后的几何面积，和你填写的 <code>Area</code> 是否还在合理误差内。</li>
 </ol>
 
 <div class="box">
 <p><b>本工具怎么处理</b></p>
-<p>EUDR GeoJSON Studio 的体检就是<strong>按截断后的坐标</strong>跑的：先截到 6 位，再检查重复顶点、自相交、闭合性，因此能在提交给欧盟系统之前，把这类「上传后才暴露」的问题提前报出来。导入 TXT / CSV 时也会自动截断到 6 位。</p>
+<p>EUDR GeoJSON Studio 的体检就是<strong>按截断后的坐标</strong>跑的：先按 6 位舍入，再检查重复顶点、自相交、闭合性，因此能在提交给欧盟系统之前，把这类「上传后才暴露」的问题提前报出来。导入 TXT / CSV 时自动截到 6 位，Point 的面积会对照 0.0001—4 公顷的上下限校验。</p>
 </div>
 
 <div class="cta-box">
@@ -117,8 +164,9 @@
 <div class="source">
 <b>资料来源</b>
 <ol>
-<li>欧盟委员会 EUDR 信息系统《GeoJSON File Description》：坐标精度要求至少 6 位小数，超位由系统截断；经纬度取值范围经度 ±180、纬度 ±90。<a href="https://acceptance.eudr.webcloud.ec.europa.eu/tracesnt/help/eudr-documentation/operator/geojson-description.html" target="_blank" rel="noopener">原文档</a></li>
-<li>坐标顺序 [经度, 纬度] 来自 GeoJSON 规范 <a href="https://datatracker.ietf.org/doc/html/rfc7946" target="_blank" rel="noopener">RFC 7946</a>。</li>
+<li>European Commission, EUDR Information System, <em>EUDR GeoJSON File Description</em>, Updated 17 August 2026：截断到 6 位小数的说明、「多余精度是浪费且可能导致无效几何」、常见错误第 7 项与第 11 项、Definitions 中经纬度顺序的规定。<a href="https://acceptance.eudr.webcloud.ec.europa.eu/tracesnt/help/eudr-documentation/operator/geojson-description.html" target="_blank" rel="noopener">原文档</a></li>
+<li>European Commission, EUDR Information System, <em>API and UI Validation Rules</em>：<em>Geolocation area for point</em>（Point 面积必填、缺省 4 公顷、非牛类超 4 公顷报错、下限 0.0001 公顷）、<em>Geolocation invalid coordinates</em>（超 6 位截断）。<a href="https://acceptance.eudr.webcloud.ec.europa.eu/tracesnt/help/eudr-documentation/operator/validation-rules.html" target="_blank" rel="noopener">原文档</a></li>
+<li>坐标顺序 [经度, 纬度] 与 WGS84 / EPSG:4326 的依据：GeoJSON 规范 <a href="https://datatracker.ietf.org/doc/html/rfc7946" target="_blank" rel="noopener">RFC 7946</a>。</li>
 <li>法规依据：《欧盟零毁林条例》(EU) 2023/1115 关于地块地理定位的要求。</li>
 </ol>
 </div>
@@ -129,6 +177,7 @@
 <li><a href="../boundary-errors/">地块被退？先查这 4 种边界错误</a></li>
 <li><a href="../coordinate-systems/">WGS84 / GCJ-02 / BD-09 怎么转</a></li>
 <li><a href="../upload-failures/">上传失败的 5 个非几何原因</a></li>
+<li><a href="../geojson-basics/">GeoJSON 结构、点与面怎么选</a></li>
 </ul>
 </div>
 </article>
