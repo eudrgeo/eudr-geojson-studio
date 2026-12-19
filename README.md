@@ -7,6 +7,8 @@
 > 项目持续更新，建议以官网为准。
 >
 > [GitHub Releases](https://github.com/eudrgeo/eudr-geojson-studio/releases/latest) · [百度网盘下载](https://pan.baidu.com/s/1ao0AxVSEVkP9ouioJtQkOg?pwd=91ta)
+>
+> 作者的学习笔记站：[EUDR 学习笔记 · eudrgeo.com](https://eudrgeo.com/)（EUDR 法规与 GIS 地块数据实践）
 
 ---
 
@@ -64,7 +66,7 @@ EUDR GeoJSON Studio is an offline Windows desktop tool for checking and editing 
 ## 关于数据与隐私
 
 - 工具不在你的电脑之外保存、传输或分析地块数据。
-- 打开地图时，工具会向地图服务商请求底图瓦片（Esri、Global Forest Watch 等）。请求里只有瓦片编号，不包含你的地块数据。历史影像和森林图层是可选项。
+- 打开地图时，工具会向地图服务商请求底图瓦片。请求里只有瓦片编号，不包含你的地块数据。历史影像和森林图层是可选项。
 - 断网时查看、编辑、体检、导入导出照常可用，只有影像底图需要联网。
 - 地块坐标属于供应链核心数据，本工具建议你在断网环境下使用。
 

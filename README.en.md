@@ -5,6 +5,8 @@ An offline Windows desktop tool for checking and editing EUDR plot-location GeoJ
 > **Website (Chinese) · Features · Download · FAQ**: [https://eudr-geojson-studio.pages.dev/](https://eudr-geojson-studio.pages.dev/)
 >
 > [Download (Baidu Netdisk, for mainland China)](https://pan.baidu.com/s/1ao0AxVSEVkP9ouioJtQkOg?pwd=91ta) (code `91ta`) · [GitHub Releases](https://github.com/eudrgeo/eudr-geojson-studio/releases/latest)
+>
+> Author's learning notes: [EUDR Learning Notes · eudrgeo.com](https://eudrgeo.com/) (EUDR regulations and GIS plot-data practice)
 
 ## The problem
 
