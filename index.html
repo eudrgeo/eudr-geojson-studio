@@ -175,6 +175,14 @@ details p{font-size:14px;color:var(--sub);margin-top:10px;max-width:760px}
 .qr p{font-size:12.5px;color:var(--sub);margin-top:6px;line-height:1.6}
 .read-more{margin-top:14px;font-size:14px}
 .read-more a{color:var(--green);text-decoration:none;font-weight:500}
+.site-link{display:flex;align-items:center;gap:14px;margin-top:26px;padding:16px 18px;border:1px solid #bcd7c8;border-radius:12px;background:linear-gradient(100deg,var(--green-l),#fff);text-decoration:none;color:var(--ink);transition:box-shadow .15s,border-color .15s}
+.site-link:hover{border-color:var(--green);box-shadow:0 8px 24px rgba(16,40,30,.07)}
+.site-link .sl-ico{flex:none;width:42px;height:42px;border-radius:10px;background:var(--green);color:#fff;display:flex;align-items:center;justify-content:center}
+.site-link .sl-ico svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.site-link .sl-txt b{display:block;font-size:15px}
+.site-link .sl-txt span{display:block;font-size:13px;color:var(--sub);margin-top:3px}
+.site-link .sl-go{margin-left:auto;flex:none;color:var(--green);font-weight:600;font-size:14px;white-space:nowrap}
+@media(max-width:640px){.site-link .sl-go{display:none}}
 footer{border-top:1px solid var(--line);padding:30px 0;color:var(--muted);font-size:13px;text-align:center;background:var(--mint)}
 footer p+p{margin-top:6px}
 a{color:var(--green)}
@@ -308,6 +316,11 @@ a{color:var(--green)}
 <p>新文章第一时间推送；遇到坐标报错，也可以直接在后台留言。</p>
 </aside>
 </div>
+<a class="site-link" href="https://eudrgeo.com/" target="_blank" rel="noopener">
+<span class="sl-ico"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg></span>
+<span class="sl-txt"><b>作者的学习笔记站 · eudrgeo.com</b><span>EUDR 法规与 GIS 地块数据实践：地块 GeoJSON 处理、空间分析、遥感毁林风险、WebGIS 与 AI+GIS</span></span>
+<span class="sl-go">访问站点 ↗</span>
+</a>
 </div></section>
 
 <section class="download" id="download"><div class="wrap">
@@ -346,6 +359,7 @@ a{color:var(--green)}
 <p>© 2026 EUDR GeoJSON Studio · 独立开发者作品</p>
 <p>本工具为独立开发，与欧盟委员会及 EUDR 信息系统运营方无关联。「EUDR」仅用于说明适用场景。</p>
 <p>本网站使用百度统计，仅记录页面访问次数，不收集你在软件中打开的任何文件。</p>
+<p>相关站点：<a href="https://eudrgeo.com/" target="_blank" rel="noopener">EUDR 学习笔记 · eudrgeo.com</a></p>
 </div></footer>
 </body>
 </html>
